@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import L from 'leaflet'
 import VistaMapa from './views/VistaMapa.jsx'
 import VistaDetector from './views/VistaDetector.jsx'
@@ -7,8 +7,12 @@ import VistaRecolector from './views/VistaRecolector.jsx'
 import { useGuardado } from './hooks/useGuardado.js'
 import { RECOLECTORES } from './data/recolectores.js'
 
+// El tablero trae su propio motor de mapas: se carga solo al abrirlo.
+const VistaRutas = lazy(() => import('./views/VistaRutas.jsx'))
+
 const VISTAS = [
   ['mapa', 'Mapa'],
+  ['rutas', 'Rutas'],
   ['detector', 'Detector'],
   ['ideas', 'Ideas'],
   ['recolector', 'Recolector'],
@@ -96,17 +100,24 @@ export default function App() {
 
   return (
     <div className="pagina">
-      <nav className="barra">
-        <button type="button" className="marca" onClick={() => { setInicio(null); ir('mapa') }}>Cachivache</button>
-        <div>
-          {VISTAS.map(([id, nombre]) => (
-            <button key={id} type="button" aria-current={vista === id ? 'page' : undefined} onClick={() => ir(id)}>
-              {nombre}
-              {id === 'recolector' && pendientes > 0 && <b>{pendientes}</b>}
-            </button>
-          ))}
-        </div>
-      </nav>
+      {vista !== 'rutas' && (
+        <nav className="barra">
+          <button type="button" className="marca" onClick={() => { setInicio(null); ir('mapa') }}>Cachivache</button>
+          <div>
+            {VISTAS.map(([id, nombre]) => (
+              <button key={id} type="button" aria-current={vista === id ? 'page' : undefined} onClick={() => ir(id)}>
+                {nombre}
+                {id === 'recolector' && pendientes > 0 && <b>{pendientes}</b>}
+              </button>
+            ))}
+          </div>
+        </nav>
+      )}
+      {vista === 'rutas' && (
+        <Suspense fallback={<p className="vista">Cargando rutas…</p>}>
+          <VistaRutas munis={munis} ir={ir} />
+        </Suspense>
+      )}
 
       {vista === 'mapa' && (
         <VistaMapa deptos={deptos} munis={munis} error={error} catalogo={catalogo} inicio={inicio} onPedir={pedir} ir={ir} />
