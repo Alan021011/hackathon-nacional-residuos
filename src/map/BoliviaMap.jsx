@@ -7,9 +7,12 @@ import {
   Tooltip,
   ZoomControl,
   useMap,
+  useMapEvents,
 } from 'react-leaflet'
 import L from 'leaflet'
 import { MATERIALES, mejorPrecio } from '../data/recolectores.js'
+import Carros, { LeyendaRutas } from './Carros.jsx'
+import { RUTAS_COCHABAMBA } from '../data/rutasCochabamba.js'
 
 const TINTA = Object.fromEntries(MATERIALES.map((m) => [m.id, m.tinta]))
 
@@ -25,10 +28,9 @@ const DEPTO_COLOR = {
   Pando: '#35bd93',
 }
 
-const TILES =
-  'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}'
-const LABELS =
-  'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}'
+const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
+// Desde este acercamiento aparecen las calles y los precios.
+const ZOOM_DETALLE = 10.5
 const MAX_BOUNDS = [
   [-33, -73.5],
   [-8.6, -56.2],
@@ -49,7 +51,12 @@ export default function BoliviaMap({
   onZona,
   onHoverZona,
   onPunto,
+  cerca,
 }) {
+  const [zoom, setZoom] = useState(6)
+  const detalle = Boolean(depto) && zoom >= ZOOM_DETALLE
+  const rutas = depto === 'Cochabamba' && detalle
+
   const conteo = useMemo(() => {
     const map = {}
     for (const p of base) map[p.zona] = (map[p.zona] || 0) + 1
@@ -62,7 +69,32 @@ export default function BoliviaMap({
     return L.geoJSON(feature).getBounds().getCenter()
   }, [deptos])
 
+  const marcadores = useMemo(
+    () =>
+      puntos.map((p) => {
+        const activo = p.id === selectedId
+        const mejor = p.tipo ? null : mejorPrecio(p, activos)
+        if (!p.tipo && !mejor) return null
+        const etiqueta = mejor ? pinIcon(p, mejor, activo) : sitioIcon(p.tipo, activo)
+        return (
+          <Marker
+            key={p.id}
+            position={[p.lat, p.lng]}
+            icon={detalle || activo ? etiqueta : puntoIcon(p.tipo)}
+            zIndexOffset={activo ? 800 : 500}
+            eventHandlers={{ click: () => onPunto(p.id) }}
+          >
+            <Tooltip direction="top" offset={[0, detalle || activo ? -34 : -8]} opacity={1} className="tip-pin">
+              {p.nombre}
+            </Tooltip>
+          </Marker>
+        )
+      }),
+    [puntos, selectedId, activos, detalle, onPunto],
+  )
+
   return (
+    <>
     <MapContainer
       center={[-16.7, -64.6]}
       zoom={6}
@@ -70,20 +102,30 @@ export default function BoliviaMap({
       maxZoom={16}
       zoomSnap={0.25}
       zoomControl={false}
+      fadeAnimation={false}
       scrollWheelZoom={false}
       maxBounds={MAX_BOUNDS}
       maxBoundsViscosity={0.85}
       className="mapa"
     >
-      {depto && (
+      {detalle && (
         <TileLayer
           url={TILES}
-          attribution='&copy; Esri, HERE, Garmin, OSM · Límites: lab-tecnosocial, uso referencial'
+          attribution='&copy; colaboradores de OpenStreetMap · Límites: lab-tecnosocial, uso referencial'
         />
       )}
       <ZoomControl position="bottomright" />
       <SoltarScroll />
-      <Encuadre depto={depto} deptos={deptos} munisDepto={munisDepto} puntos={puntos} />
+      <VigilarZoom onZoom={setZoom} />
+      <Encuadre
+        depto={depto}
+        deptos={deptos}
+        munisDepto={munisDepto}
+        puntos={puntos}
+        zona={zona}
+        selectedId={selectedId}
+        cerca={cerca}
+      />
 
       {!depto && (
         <GeoJSON
@@ -118,9 +160,9 @@ export default function BoliviaMap({
 
       {depto && munisDepto && (
         <GeoJSON
-          key={`${depto}-${zona ?? ''}-${palabra[0]}-${puntos.length}`}
+          key={`${depto}-${zona ?? ''}-${palabra[0]}-${puntos.length}-${detalle}`}
           data={munisDepto}
-          style={(feature) => estiloMuni(feature.properties.nombre_mun, zona, conteo)}
+          style={(feature) => estiloMuni(feature.properties.nombre_mun, zona, conteo, detalle)}
           onEachFeature={(feature, layer) => {
             const nombre = feature.properties.nombre_mun
             const n = conteo[nombre] || 0
@@ -130,11 +172,11 @@ export default function BoliviaMap({
             layer.bindTooltip(texto, { sticky: true, className: 'tip-muni' })
             layer.on({
               mouseover: () => {
-                layer.setStyle({ ...estiloMuni(nombre, zona, conteo), fillOpacity: 0.88, weight: 2.2 })
+                layer.setStyle({ ...estiloMuni(nombre, zona, conteo, detalle), fillColor: '#c4f542', weight: 2.2 })
                 onHoverZona(nombre)
               },
               mouseout: () => {
-                layer.setStyle(estiloMuni(nombre, zona, conteo))
+                layer.setStyle(estiloMuni(nombre, zona, conteo, detalle))
                 onHoverZona(null)
               },
               click: () => onZona(nombre),
@@ -143,28 +185,13 @@ export default function BoliviaMap({
         />
       )}
 
-      {depto && <Mascara deptos={deptos} />}
-      {depto && <Etiquetas />}
+      {detalle && <Mascara key={depto} deptos={deptos} depto={depto} />}
 
-      {puntos.map((p) => {
-        const activo = p.id === selectedId
-        const mejor = p.tipo === 'planta' ? null : mejorPrecio(p, activos)
-        if (p.tipo !== 'planta' && !mejor) return null
-        return (
-          <Marker
-            key={p.id}
-            position={[p.lat, p.lng]}
-            icon={mejor ? pinIcon(p, mejor, activo) : plantaIcon(activo)}
-            zIndexOffset={activo ? 800 : 500}
-            eventHandlers={{ click: () => onPunto(p.id) }}
-          >
-            <Tooltip direction="top" offset={[0, -18]} opacity={1} className="tip-pin">
-              {p.nombre}
-            </Tooltip>
-          </Marker>
-        )
-      })}
+      <Carros activo={rutas} />
+      {marcadores}
     </MapContainer>
+    {rutas && <LeyendaRutas />}
+    </>
   )
 }
 
@@ -184,30 +211,29 @@ function SoltarScroll() {
   return null
 }
 
-function mascaraBolivia(deptos) {
-  const huecos = deptos.features.flatMap((feature) => {
-    const geometria = feature.geometry
-    if (geometria.type === 'Polygon') return [geometria.coordinates[0]]
-    if (geometria.type === 'MultiPolygon') return geometria.coordinates.map((poligono) => poligono[0])
-    return []
-  })
+// Tapa todo lo que no sea el departamento elegido.
+function mascaraDepto(deptos, depto) {
+  const huecos = deptos.features
+    .filter((feature) => feature.properties.nombre_dep === depto)
+    .flatMap(({ geometry }) => {
+      if (geometry.type === 'Polygon') return [geometry.coordinates[0]]
+      if (geometry.type === 'MultiPolygon') return geometry.coordinates.map((poligono) => poligono[0])
+      return []
+    })
   return {
     type: 'Feature',
     properties: {},
     geometry: {
       type: 'Polygon',
-      coordinates: [
-        [[-73, -8], [-55, -8], [-55, -25], [-73, -25], [-73, -8]],
-        ...huecos,
-      ],
+      coordinates: [[[-85, 5], [-45, 5], [-45, -40], [-85, -40], [-85, 5]], ...huecos],
     },
   }
 }
 
-function Mascara({ deptos }) {
+function Mascara({ deptos, depto }) {
   const map = useMap()
   const [listo, setListo] = useState(false)
-  const data = useMemo(() => mascaraBolivia(deptos), [deptos])
+  const data = useMemo(() => mascaraDepto(deptos, depto), [deptos, depto])
   useEffect(() => {
     if (!map.getPane('mascara')) {
       const pane = map.createPane('mascara')
@@ -232,21 +258,6 @@ function Mascara({ deptos }) {
   )
 }
 
-function Etiquetas() {
-  const map = useMap()
-  const [listo, setListo] = useState(false)
-  useEffect(() => {
-    if (!map.getPane('labels')) {
-      const pane = map.createPane('labels')
-      pane.style.zIndex = '450'
-      pane.style.pointerEvents = 'none'
-    }
-    setListo(true)
-  }, [map])
-  if (!listo) return null
-  return <TileLayer url={LABELS} pane="labels" />
-}
-
 function margen() {
   if (window.innerWidth < 800) {
     return { paddingTopLeft: [18, 18], paddingBottomRight: [18, Math.round(window.innerHeight * 0.48)] }
@@ -254,22 +265,40 @@ function margen() {
   return { paddingTopLeft: [430, 36], paddingBottomRight: [40, 36] }
 }
 
-function Encuadre({ depto, deptos, munisDepto, puntos }) {
+function VigilarZoom({ onZoom }) {
+  const map = useMapEvents({ zoomend: () => onZoom(map.getZoom()) })
+  return null
+}
+
+function Encuadre({ depto, deptos, munisDepto, puntos, zona, selectedId, cerca }) {
   const map = useMap()
   useEffect(() => {
     const pad = margen()
+    const volar = (limites, maxZoom) => map.flyToBounds(limites, { ...pad, duration: 0.9, maxZoom })
     if (!depto) {
-      map.flyToBounds(L.geoJSON(deptos).getBounds(), { ...pad, duration: 0.85, maxZoom: 6.4 })
+      volar(L.geoJSON(deptos).getBounds(), 6.4)
       return
     }
-    if (puntos.length) {
-      const zonaVisible = L.latLngBounds(puntos.map((p) => [p.lat, p.lng])).pad(0.45)
-      map.flyToBounds(zonaVisible, { ...pad, duration: 0.9, maxZoom: 13 })
+    const elegido = puntos.find((p) => p.id === selectedId)
+    if (elegido) {
+      volar(L.latLngBounds([[elegido.lat, elegido.lng], [elegido.lat, elegido.lng]]), 14)
+      return
+    }
+    if ((zona || cerca) && puntos.length) {
+      volar(L.latLngBounds(puntos.map((p) => [p.lat, p.lng])).pad(0.2), 13)
+      return
+    }
+    if (depto === 'Cochabamba' && !zona && !selectedId && !cerca) {
+      const eje = RUTAS_COCHABAMBA.flatMap((ruta) => ruta.puntos)
+      volar(L.latLngBounds(eje).pad(0.12), 12)
       return
     }
     if (!munisDepto) return
-    map.flyToBounds(L.geoJSON(munisDepto).getBounds(), { ...pad, duration: 0.9, maxZoom: 9 })
-  }, [depto, deptos, munisDepto, map, puntos])
+    const partes = zona
+      ? { ...munisDepto, features: munisDepto.features.filter((f) => f.properties.nombre_mun === zona) }
+      : munisDepto
+    volar(L.geoJSON(partes).getBounds(), zona ? 12 : 9)
+  }, [depto, deptos, munisDepto, map, puntos, zona, selectedId, cerca])
   return null
 }
 
@@ -282,14 +311,15 @@ function estiloDepto(nombre) {
   }
 }
 
-function estiloMuni(nombre, zona, conteo) {
+function estiloMuni(nombre, zona, conteo, detalle) {
   const n = conteo[nombre] || 0
   const selected = nombre === zona
   return {
     color: selected ? '#07321f' : n ? '#0b6b3a' : '#5f9576',
-    weight: selected ? 3 : n ? 2.2 : 1.1,
-    fillColor: n ? '#22c55e' : '#ffffff',
-    fillOpacity: selected ? 0.48 : n ? 0.2 : 0.1,
+    weight: selected ? 3 : n ? 2 : 1,
+    fillColor: n ? (detalle ? '#22c55e' : '#8fe3a8') : detalle ? '#ffffff' : '#e9f9ee',
+    // Sin calles de fondo, el departamento se pinta sólido.
+    fillOpacity: detalle ? (selected ? 0.3 : n ? 0.16 : 0.08) : 1,
   }
 }
 
@@ -302,10 +332,20 @@ function badgeIcon() {
   })
 }
 
-function plantaIcon(activo) {
+function puntoIcon(tipo) {
   return L.divIcon({
     className: 'pin-icon',
-    html: `<div class="pin planta ${activo ? 'activo' : ''}"><strong>Planta</strong></div>`,
+    html: `<div class="punto ${tipo ?? 'recolector'}"></div>`,
+    iconSize: [14, 14],
+    iconAnchor: [7, 7],
+  })
+}
+
+function sitioIcon(tipo, activo) {
+  const texto = tipo === 'caja' ? 'Caja' : 'Planta'
+  return L.divIcon({
+    className: 'pin-icon',
+    html: `<div class="pin ${tipo} ${activo ? 'activo' : ''}"><strong>${texto}</strong></div>`,
     iconSize: [74, 34],
     iconAnchor: [37, 34],
   })

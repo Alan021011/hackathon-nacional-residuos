@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { UMBRAL, clasificar } from '../ai/clasificador.js'
 import { CLASES, clasePorId } from '../data/clases.js'
 import { bs } from '../data/recolectores.js'
-import { PLANTAS } from '../data/plantas.js'
+import { SITIOS } from '../data/sitios.js'
 import PedirRecojo from '../components/PedirRecojo.jsx'
 import Evaluacion from '../components/Evaluacion.jsx'
 
@@ -53,10 +53,10 @@ export default function VistaDetector({ catalogo, revisiones, onRevision, onPedi
   const clase = confirmada ? clasePorId(confirmada) : null
   const compradores = clase?.vendible
     ? catalogo
-        .filter((r) => r.departamento === 'Cochabamba' && r.precios[confirmada])
+        .filter((r) => r.departamento === 'Cochabamba' && r.precios?.[confirmada])
         .sort((a, b) => b.precios[confirmada] - a.precios[confirmada])
     : []
-  const plantas = clase ? PLANTAS.filter((p) => p.recibe.includes(confirmada)) : []
+  const sitios = clase ? SITIOS.filter((p) => p.recibe.includes(confirmada)) : []
   const aciertos = revisiones.filter((r) => r.sugerida === r.confirmada).length
 
   return (
@@ -148,14 +148,14 @@ export default function VistaDetector({ catalogo, revisiones, onRevision, onPedi
             </>
           )}
 
-          {plantas.length > 0 && (
+          {sitios.length > 0 && (
             <>
-              <h3>Plantas que lo reciben</h3>
+              <h3>Dónde dejarlo</h3>
               <ul className="compradores">
-                {plantas.map((p) => (
+                {sitios.map((p) => (
                   <li key={p.id}>
                     <div><strong>{p.nombre}</strong><span>{p.etiqueta}</span></div>
-                    <button type="button" className="secundario" onClick={() => verEnMapa({ id: p.id, capa: 'plantas' })}>Ver en mapa</button>
+                    <button type="button" className="secundario" onClick={() => verEnMapa({ id: p.id, capa: 'todos', departamento: p.departamento })}>Ver en mapa</button>
                   </li>
                 ))}
               </ul>

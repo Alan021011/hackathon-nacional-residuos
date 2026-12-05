@@ -492,7 +492,6 @@ h1 {
   border-radius: 8px 8px 8px 2px;
   box-shadow: 0 8px 16px rgba(12, 42, 27, 0.2);
   font-family: Outfit, sans-serif;
-  animation: pop 0.35s ease both;
 }
 
 .pin::before {
@@ -525,11 +524,6 @@ h1 {
 }
 
 .pin.activo em { color: var(--amber); }
-
-@keyframes pop {
-  from { opacity: 0; transform: translateY(6px) scale(0.92); }
-  to { opacity: 1; transform: none; }
-}
 
 .tip-depto, .tip-muni, .tip-pin {
   background: var(--ink) !important;
@@ -634,6 +628,26 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .foto { display: grid; place-items: center; height: 64px; margin-top: 6px; border-radius: 10px; background: #dcfce7; font-size: 30px; }
 .ruta { display: inline-block; margin-top: 8px; color: var(--ink); font-weight: 700; font-size: 14px; }
+
+.leyenda-rutas {
+  position: absolute;
+  z-index: 500;
+  right: 58px;
+  bottom: 16px;
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  background: rgba(255, 250, 242, 0.94);
+  border: 1px solid #1c1612;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.leyenda-rutas strong { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+.leyenda-rutas span { display: flex; align-items: center; gap: 6px; }
+.leyenda-rutas i { width: 14px; height: 4px; border-radius: 99px; }
+.camion-icon { background: transparent !important; border: 0 !important; }
+.camion { width: 30px; height: 30px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45)); }
 .pin.planta { background: #0e8f4b; color: #fff; justify-content: center; --tinta: #fff; }
 .pin.planta.activo { background: var(--ink); }
 
@@ -695,3 +709,20 @@ html, body, #root, .pagina { background: var(--bosque); }
   .panel { max-height: 46%; }
   .leaflet-control-zoom { display: none; }
 }
+
+/* Cajas y etiquetas de lo que recibe cada punto */
+.recibe { display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0 0; }
+.recibe span { background: #dcfce7; color: #07321f; border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 700; }
+.capas button { padding: 5px 10px; }
+.pin.caja { justify-content: center; background: var(--amber); color: var(--bosque); --tinta: var(--bosque); }
+.pin.caja::before { border-radius: 2px; }
+.pin.caja.activo { background: var(--bosque); color: #fff; --tinta: var(--amber); }
+.ficha dl dd { text-align: right; }
+
+.punto { width: 14px; height: 14px; border-radius: 50%; background: var(--verde); border: 2px solid #fff; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45); }
+.punto.planta { background: var(--bosque); }
+.punto.caja { background: var(--amber); border-radius: 4px; }
+.punto.recolector { background: #e8772e; }
+/* Evita las líneas entre cuadros del mapa cuando el navegador tiene zoom. */
+.leaflet-container img.leaflet-tile { width: 256.5px !important; height: 256.5px !important; mix-blend-mode: normal; }
+.leaflet-tile-pane { filter: saturate(0.55); }

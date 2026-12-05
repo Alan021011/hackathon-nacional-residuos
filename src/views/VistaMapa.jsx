@@ -2,19 +2,29 @@ import { useMemo, useState } from 'react'
 import BoliviaMap from '../map/BoliviaMap.jsx'
 import Ficha from '../components/Ficha.jsx'
 import { MATERIALES, RECOLECTORES, compraAlguno } from '../data/recolectores.js'
-import { PLANTAS } from '../data/plantas.js'
+import { SITIOS } from '../data/sitios.js'
+import Recibe from '../components/Recibe.jsx'
 
 const TODOS = new Set(MATERIALES.map((m) => m.id))
 
+const CAPAS = {
+  todos: { titulo: 'Todos', palabra: ['punto', 'puntos'] },
+  recolectores: { titulo: 'Recolectores', palabra: ['recolector', 'recolectores'] },
+  plantas: { titulo: 'Plantas', tipo: 'planta', palabra: ['planta', 'plantas'] },
+  cajas: { titulo: 'Cajas', tipo: 'caja', palabra: ['caja', 'cajas'] },
+}
+
+const CLASE_TIPO = { planta: 'Planta de reciclaje', caja: 'Caja de reciclaje' }
+
 export default function VistaMapa({ deptos, munis, error, catalogo, inicio, onPedir, ir }) {
   const [depto, setDepto] = useState(inicio?.depto ?? null)
-  const [capa, setCapa] = useState(inicio?.capa ?? 'recolectores')
+  const [capa, setCapa] = useState(inicio?.capa ?? 'todos')
   const [zona, setZona] = useState(null)
   const [hoverDepto, setHoverDepto] = useState(null)
   const [hoverZona, setHoverZona] = useState(null)
   const [selectedId, setSelectedId] = useState(inicio?.id ?? null)
   const [activos, setActivos] = useState(TODOS)
-  const esPlantas = capa === 'plantas'
+  const [cerca, setCerca] = useState(false)
 
   const munisDepto = useMemo(() => {
     if (!depto || !munis) return null
@@ -26,11 +36,16 @@ export default function VistaMapa({ deptos, munis, error, catalogo, inicio, onPe
 
   const enDepto = useMemo(() => {
     const sinFiltro = activos.size === TODOS.size
-    const lista = esPlantas
-      ? PLANTAS.filter((p) => sinFiltro || p.recibe.some((m) => activos.has(m)))
-      : catalogo.filter((r) => compraAlguno(r, activos))
+    const recolectores = catalogo.filter((r) => compraAlguno(r, activos))
+    const sitios = SITIOS.filter((p) => sinFiltro || p.recibe.some((m) => activos.has(m)))
+    const lista =
+      capa === 'recolectores'
+        ? recolectores
+        : capa === 'todos'
+          ? [...sitios, ...recolectores]
+          : sitios.filter((p) => p.tipo === CAPAS[capa].tipo)
     return lista.filter((r) => r.departamento === depto)
-  }, [catalogo, depto, activos, esPlantas])
+  }, [catalogo, depto, activos, capa])
 
   const visibles = useMemo(
     () => (zona ? enDepto.filter((r) => r.zona === zona) : enDepto),
@@ -43,6 +58,7 @@ export default function VistaMapa({ deptos, munis, error, catalogo, inicio, onPe
     setZona(null)
     setSelectedId(null)
     setHoverZona(null)
+    setCerca(false)
   }
 
   function entrar(nombre) {
@@ -71,11 +87,12 @@ export default function VistaMapa({ deptos, munis, error, catalogo, inicio, onPe
     setSelectedId(null)
   }
 
-  const palabra = esPlantas ? ['planta', 'plantas'] : ['recolector', 'recolectores']
+  const { palabra } = CAPAS[capa]
   const cuenta = (n) => `${n} ${palabra[n === 1 ? 0 : 1]}`
 
   function pista() {
     if (!enDepto.length && depto !== 'Cochabamba') return 'Todavía no hay puntos cargados.'
+    if (!zona && depto === 'Cochabamba') return `${cuenta(enDepto.length)}. Acércate: salen los carros basureros.`
     if (!zona) return `${cuenta(enDepto.length)}. Toca una zona.`
     const n = visibles.length
     return n ? `${cuenta(n)} en esta zona.` : 'En esta zona todavía no hay puntos.'
@@ -100,6 +117,7 @@ export default function VistaMapa({ deptos, munis, error, catalogo, inicio, onPe
             onZona={(nombre) => { setZona((a) => (a === nombre ? null : nombre)); setSelectedId(null) }}
             onHoverZona={setHoverZona}
             onPunto={setSelectedId}
+            cerca={cerca}
           />
         ) : (
           <div className="loading">
@@ -129,13 +147,17 @@ export default function VistaMapa({ deptos, munis, error, catalogo, inicio, onPe
               <p className="hint">{pista()}</p>
               {hoverZona && hoverZona !== zona && <p className="hover-zona">{hoverZona}</p>}
               <div className="capas" role="group" aria-label="Qué mostrar">
-                <button type="button" aria-pressed={!esPlantas} onClick={() => cambiarCapa('recolectores')}>
-                  Recolectores
-                </button>
-                <button type="button" aria-pressed={esPlantas} onClick={() => cambiarCapa('plantas')}>
-                  Plantas de reciclaje
-                </button>
+                {Object.entries(CAPAS).map(([id, c]) => (
+                  <button key={id} type="button" aria-pressed={capa === id} onClick={() => cambiarCapa(id)}>
+                    {c.titulo}
+                  </button>
+                ))}
               </div>
+              {!zona && !seleccionado && visibles.length > 0 && (
+                <button type="button" className="secundario" onClick={() => setCerca((v) => !v)}>
+                  {cerca ? 'Ver todo el departamento' : '🔍 Ver los puntos de cerca'}
+                </button>
+              )}
             </div>
           )}
 
@@ -162,9 +184,10 @@ export default function VistaMapa({ deptos, munis, error, catalogo, inicio, onPe
                   <button type="button" onClick={() => setSelectedId(r.id)}>
                     <strong>{r.nombre}</strong>
                     <em>
-                      {r.etiqueta}
-                      {r.tipo !== 'planta' && (r.transporte ? ' · pasa a recoger' : ' · tú llevas')}
+                      {CLASE_TIPO[r.tipo] ?? 'Recolector'} · {r.etiqueta}
+                      {!r.tipo && (r.transporte ? ' · pasa a recoger' : ' · tú llevas')}
                     </em>
+                    <Recibe ids={r.recibe ?? Object.keys(r.precios)} />
                   </button>
                 </li>
               ))}
@@ -175,7 +198,7 @@ export default function VistaMapa({ deptos, munis, error, catalogo, inicio, onPe
           {seleccionado && <Ficha punto={seleccionado} onClose={() => setSelectedId(null)} onPedir={onPedir} />}
 
           <p className="nota">
-            Puntos de muestra: las tiendas, plantas y precios no son reales. Límites de referencia.
+            Puntos de muestra: tiendas, plantas, cajas, horarios y precios no son reales. Límites de referencia.
           </p>
         </aside>
       </div>
