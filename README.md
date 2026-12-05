@@ -8,10 +8,37 @@
 
 ## Run it
 
+Requires Node.js 22.13 or newer (the server uses the built-in `node:sqlite`).
+
 ```
 npm install
-npm run dev
+npm run dev      # API on :3001 + web on :5173 (Vite proxies /api)
+npm test         # API and sync tests
 ```
+
+**Live demo on several phones:** `npm run build` and then `npm start`. One process serves the web and the API on port 3001 and prints the laptop's local-network address (for example `http://192.168.1.20:3001`). Phones on the same Wi-Fi open that address.
+
+## Architecture
+
+```
+phone (React PWA) ──► local queue (localStorage) ──► REST API (Express) ──► SQLite
+        ▲                                                │
+        └──────────── live events (Server-Sent Events) ◄─┘
+```
+
+- `server/`: Express API, SQLite storage (`server/db.js` is the only file that knows SQL), input validation and live events.
+- `src/datos/`: offline-first sync. Every change is saved on the device first, shown at once and sent in order when there is a connection. Ids are created on the phone, so a retry never duplicates a request.
+- A pickup request can only be answered once: if two collectors respond, the second gets a `409` and a notice.
+- Without a server (for example, the web published alone) the app still works on a single device.
+
+| Endpoint | Use |
+|---|---|
+| `GET /api/estado` | Requests, published points and human reviews |
+| `POST /api/solicitudes` | New pickup request (idempotent by id) |
+| `PATCH /api/solicitudes/:id` | Accept or reject (`409` if already answered) |
+| `POST /api/puntos` | Publish a collection point |
+| `POST /api/revisiones` | Human confirmation or correction of the AI suggestion |
+| `GET /api/eventos` | Live updates (SSE) |
 
 ## What the prototype does
 
@@ -48,7 +75,7 @@ Rebuild the data (needs internet): `node scripts/generar-rutas.mjs` and `node sc
 - Route map background: OpenFreeMap vector tiles, with OpenStreetMap raster tiles as fallback.
 - The "collections per day" chart assumes earlier days were completed: it is an example, there is no history.
 - Boundaries (lab-tecnosocial) are for reference only. Base map: OpenStreetMap contributors.
-- Requests and published points are stored only in this browser (single-device demo).
+- Requests, published points and reviews are stored in a local SQLite file (`data/`, not in git). No personal data is asked: a request only has material, approximate kg and zone.
 
 ## AI usage declaration
 

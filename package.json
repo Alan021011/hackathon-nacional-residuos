@@ -9,7 +9,7 @@
     "dev:api": "node --watch --disable-warning=ExperimentalWarning server/index.js",
     "build": "vite build",
     "start": "node --disable-warning=ExperimentalWarning server/index.js",
-    "test": "node --test --test-timeout=10000 --disable-warning=ExperimentalWarning \"server/*.test.js\"",
+    "test": "node --test --test-timeout=10000 --disable-warning=ExperimentalWarning \"server/*.test.js\" \"src/**/*.test.js\"",
     "preview": "vite preview"
   },
   "dependencies": {

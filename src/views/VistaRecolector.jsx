@@ -8,7 +8,7 @@ export default function VistaRecolector({ deptos, solicitudes, onResponder, onPu
   return (
     <section className="vista">
       <h2>Solicitudes de recojo</h2>
-      <p className="lead">Demo en un solo dispositivo: aquí llegan los pedidos hechos desde el mapa o el detector.</p>
+      <p className="lead">Aquí llegan en vivo los pedidos hechos desde el mapa o el detector, desde cualquier celular. El primero que responde se queda con el pedido.</p>
       {!solicitudes.length && <p className="tarjeta">Todavía no hay solicitudes.</p>}
       <ul className="compradores">
         {solicitudes.map((s) => (

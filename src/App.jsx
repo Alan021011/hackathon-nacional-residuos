@@ -4,7 +4,8 @@ import VistaMapa from './views/VistaMapa.jsx'
 import VistaDetector from './views/VistaDetector.jsx'
 import VistaIdeas from './views/VistaIdeas.jsx'
 import VistaRecolector from './views/VistaRecolector.jsx'
-import { useGuardado } from './hooks/useGuardado.js'
+import { useSincronizado } from './datos/useSincronizado.js'
+import EstadoConexion from './components/EstadoConexion.jsx'
 import { RECOLECTORES } from './data/recolectores.js'
 
 // El tablero trae su propio motor de mapas: se carga solo al abrirlo.
@@ -29,9 +30,8 @@ export default function App() {
   const [munis, setMunis] = useState(null)
   const [error, setError] = useState('')
   const [inicio, setInicio] = useState(null)
-  const [propios, setPropios] = useGuardado('cachivache.puntos', [])
-  const [solicitudes, setSolicitudes] = useGuardado('cachivache.solicitudes', [])
-  const [revisiones, setRevisiones] = useGuardado('cachivache.revisiones', [])
+  const datos = useSincronizado()
+  const { puntos: propios, solicitudes, revisiones } = datos
 
   useEffect(() => {
     const alCambiar = () => {
@@ -69,13 +69,8 @@ export default function App() {
     window.location.hash = 'mapa'
   }
 
-  function pedir(datos) {
-    setSolicitudes((lista) => [{ ...datos, id: `s-${Date.now()}`, estado: 'pendiente' }, ...lista])
-  }
-
-  function responder(id, estado) {
-    setSolicitudes((lista) => lista.map((s) => (s.id === id ? { ...s, estado } : s)))
-  }
+  const pedir = datos.pedir
+  const responder = datos.responder
 
   function publicar(punto) {
     const feature = deptos?.features.find((f) => f.properties.nombre_dep === punto.departamento)
@@ -84,17 +79,14 @@ export default function App() {
     const enCbba = punto.departamento === 'Cochabamba'
     // La ubicación es aproximada: centro del departamento (o del Cercado en Cochabamba).
     const base = enCbba ? L.latLng(-17.39, -66.16) : centro
-    setPropios((lista) => [
-      ...lista,
-      {
-        ...punto,
-        id,
-        zona: enCbba ? 'Cochabamba' : punto.departamento,
-        etiqueta: enCbba ? 'Cercado' : punto.departamento,
-        lat: base.lat + lista.length * 0.006,
-        lng: base.lng + lista.length * 0.006,
-      },
-    ])
+    datos.publicar({
+      ...punto,
+      id,
+      zona: enCbba ? 'Cochabamba' : punto.departamento,
+      etiqueta: enCbba ? 'Cercado' : punto.departamento,
+      lat: base.lat + propios.length * 0.006,
+      lng: base.lng + propios.length * 0.006,
+    })
     verEnMapa({ id, departamento: punto.departamento })
   }
 
@@ -111,7 +103,13 @@ export default function App() {
               </button>
             ))}
           </div>
+          <EstadoConexion conexion={datos.conexion} pendientes={datos.pendientesDeEnvio} />
         </nav>
+      )}
+      {datos.aviso && (
+        <p className="alerta aviso-global" role="alert">
+          {datos.aviso} <button type="button" onClick={datos.cerrarAviso}>Cerrar</button>
+        </p>
       )}
       {vista === 'rutas' && (
         <Suspense fallback={<p className="vista">Cargando rutas…</p>}>
@@ -126,7 +124,7 @@ export default function App() {
         <VistaDetector
           catalogo={catalogo}
           revisiones={revisiones}
-          onRevision={(r) => setRevisiones((lista) => [...lista, r])}
+          onRevision={datos.revisar}
           onPedir={pedir}
           verEnMapa={verEnMapa}
           ir={ir}
