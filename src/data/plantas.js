@@ -1,0 +1,36 @@
+// Puntos de muestra: no son plantas reales. Reemplazar con datos verificados.
+export const PLANTAS = [
+  {
+    id: 'planta-este',
+    tipo: 'planta',
+    nombre: 'Planta Demo Este',
+    zona: 'Sacaba',
+    etiqueta: 'Sacaba',
+    departamento: 'Cochabamba',
+    lat: -17.4052,
+    lng: -66.0551,
+    recibe: ['pet', 'carton', 'papel'],
+  },
+  {
+    id: 'planta-oeste',
+    tipo: 'planta',
+    nombre: 'Planta Demo Oeste',
+    zona: 'Quillacollo',
+    etiqueta: 'Quillacollo',
+    departamento: 'Cochabamba',
+    lat: -17.4081,
+    lng: -66.2937,
+    recibe: ['vidrio', 'metal'],
+  },
+  {
+    id: 'planta-centro',
+    tipo: 'planta',
+    nombre: 'Compostera Demo Centro',
+    zona: 'Cochabamba',
+    etiqueta: 'Cercado',
+    departamento: 'Cochabamba',
+    lat: -17.4113,
+    lng: -66.1498,
+    recibe: ['organico'],
+  },
+]
