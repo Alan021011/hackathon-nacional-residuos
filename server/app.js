@@ -1,0 +1,96 @@
+import express from 'express'
+import { existsSync } from 'node:fs'
+import { validarPunto, validarRespuesta, validarRevision, validarSolicitud } from './validar.js'
+
+// Canal de eventos (Server-Sent Events): avisa a todos los celulares conectados cuando algo cambia.
+function crearEventos() {
+  const clientes = new Set()
+  return {
+    conectar(req, res) {
+      res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' })
+      res.flushHeaders()
+      res.write('retry: 3000\n\n')
+      clientes.add(res)
+      const latido = setInterval(() => res.write(': latido\n\n'), 25000)
+      req.on('close', () => {
+        clearInterval(latido)
+        clientes.delete(res)
+      })
+    },
+    emitir(tipo, datos) {
+      const mensaje = `event: ${tipo}\ndata: ${JSON.stringify(datos)}\n\n`
+      for (const res of clientes) res.write(mensaje)
+    },
+    cerrarTodos() {
+      for (const res of clientes) res.end()
+      clientes.clear()
+    },
+  }
+}
+
+export function crearApp(db, { estaticos } = {}) {
+  const app = express()
+  const eventos = crearEventos()
+  app.use(express.json({ limit: '20kb' }))
+
+  const invalido = (res, errores) => res.status(400).json({ error: 'Datos inválidos.', errores })
+
+  app.get('/api/salud', (req, res) => res.json({ ok: true }))
+  app.get('/api/eventos', (req, res) => eventos.conectar(req, res))
+
+  app.get('/api/estado', (req, res) => {
+    res.json({ solicitudes: db.listarSolicitudes(), puntos: db.listarPuntos(), revisiones: db.listarRevisiones() })
+  })
+
+  app.post('/api/solicitudes', (req, res) => {
+    const v = validarSolicitud(req.body)
+    if (!v.ok) return invalido(res, v.errores)
+    const { creada, solicitud } = db.crearSolicitud(v.valor)
+    if (creada) eventos.emitir('solicitud', solicitud)
+    res.status(creada ? 201 : 200).json(solicitud)
+  })
+
+  app.patch('/api/solicitudes/:id', (req, res) => {
+    const v = validarRespuesta(req.body)
+    if (!v.ok) return invalido(res, v.errores)
+    const { cambiada, solicitud } = db.responder(req.params.id, v.valor)
+    if (!solicitud) return res.status(404).json({ error: 'No existe la solicitud.' })
+    if (!cambiada) {
+      // Reintento del mismo celular: ya tiene ese estado, no es un error.
+      if (solicitud.estado === v.valor) return res.json(solicitud)
+      return res.status(409).json({ error: `La solicitud ya fue ${solicitud.estado}.`, solicitud })
+    }
+    eventos.emitir('solicitud', solicitud)
+    res.json(solicitud)
+  })
+
+  app.post('/api/puntos', (req, res) => {
+    const v = validarPunto(req.body)
+    if (!v.ok) return invalido(res, v.errores)
+    if (db.crearPunto(v.valor)) eventos.emitir('punto', v.valor)
+    res.status(201).json(v.valor)
+  })
+
+  app.post('/api/revisiones', (req, res) => {
+    const v = validarRevision(req.body)
+    if (!v.ok) return invalido(res, v.errores)
+    if (db.crearRevision(v.valor)) eventos.emitir('revision', v.valor)
+    res.status(201).json(v.valor)
+  })
+
+  app.use('/api', (req, res) => res.status(404).json({ error: 'Ruta no encontrada.' }))
+
+  // En producción el mismo proceso sirve la web ya compilada.
+  if (estaticos && existsSync(estaticos)) {
+    app.use(express.static(estaticos))
+    app.get(/^(?!\/api).*/, (req, res) => res.sendFile('index.html', { root: estaticos }))
+  }
+
+  app.use((error, req, res, next) => {
+    if (error.type === 'entity.parse.failed') return invalido(res, ['JSON mal formado.'])
+    console.error(error)
+    res.status(500).json({ error: 'Error interno.' })
+  })
+
+  return { app, eventos }
+}
