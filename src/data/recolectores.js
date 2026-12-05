@@ -144,5 +144,6 @@ export function mejorPrecio(recolector, activos) {
 
 export function nombreMaterial(id) {
   if (id === 'organico') return 'Orgánico'
+  if (id === 'especial') return 'Pilas y electrónicos'
   return MATERIALES.find((m) => m.id === id)?.nombre ?? id
 }
