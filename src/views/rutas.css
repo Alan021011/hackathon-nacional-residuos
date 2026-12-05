@@ -223,3 +223,8 @@
   .t-resumen, .t-simbolos { display: none; }
   .t-selectores { left: 8px; flex-wrap: wrap; }
 }
+
+/* Con el camión 3D, el dibujo plano se oculta y queda solo la patente encima del modelo. */
+.mr-camion.con-3d { display: flex; flex-direction: column-reverse; align-items: center; }
+.mr-camion.con-3d > div { visibility: hidden; height: 30px; }
+.mr-camion.con-3d b { font-size: 10px; padding: 1px 6px; }

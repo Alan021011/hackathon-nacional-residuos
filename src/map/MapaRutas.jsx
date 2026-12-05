@@ -4,11 +4,22 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { dibujoCasa } from './casitas.js'
 import { camionSvg } from './camion.js'
+import { crearCapaCamiones } from './camiones3d.js'
 import { TIPOS } from '../lib/lugares.js'
 
 setWorkerUrl(workerUrl)
 
 const INCLINADA = { pitch: 50, bearing: -17 }
+
+// Relieve (altura del terreno) para que los camiones 3D suban y bajen: AWS Terrain Tiles, abiertos y sin clave.
+const RELIEVE = {
+  type: 'raster-dem',
+  tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
+  encoding: 'terrarium',
+  tileSize: 256,
+  maxzoom: 14,
+  attribution: 'Relieve: Mapzen/AWS Terrain Tiles',
+}
 const PLANA = { pitch: 0, bearing: 0 }
 
 // Mapa vectorial claro (OpenFreeMap). Si no responde, se usan las imágenes de OpenStreetMap.
@@ -102,6 +113,8 @@ export default function MapaRutas({ municipio, rutas, resaltadas, limite, lugare
   const caja = useRef(null)
   const mapa = useRef(null)
   const camiones = useRef({})
+  const capa3d = useRef(null)
+  const [con3d, setCon3d] = useState(false)
   const [listo, setListo] = useState(false)
   const [fallo, setFallo] = useState(false)
   const [vuelta, setVuelta] = useState(0)
@@ -135,6 +148,15 @@ export default function MapaRutas({ municipio, rutas, resaltadas, limite, lugare
           m.addLayer({ id: 'otras', type: 'line', source: 'rutas', filter: ['!', ['get', 'marcada']], layout: redondo, paint: { 'line-color': ['get', 'color'], 'line-width': 2, 'line-opacity': 0.25 } })
           m.addLayer({ id: 'borde', type: 'line', source: 'rutas', filter: ['get', 'marcada'], layout: redondo, paint: { 'line-color': '#ffffff', 'line-width': 7 } })
           m.addLayer({ id: 'marcadas', type: 'line', source: 'rutas', filter: ['get', 'marcada'], layout: redondo, paint: { 'line-color': ['get', 'color'], 'line-width': 3.8 } })
+          try {
+            m.addSource('relieve', RELIEVE)
+            m.setTerrain({ source: 'relieve', exaggeration: 1.4 })
+          } catch (error) {
+            console.warn('Sin relieve', error)
+          }
+          // Si el modelo 3D no carga, se siguen viendo los camiones dibujados.
+          capa3d.current = crearCapaCamiones({ alCargar: () => setCon3d(true), alFallar: () => setCon3d(false) })
+          m.addLayer(capa3d.current)
           setListo(true)
         })
         mapa.current = m
@@ -152,6 +174,7 @@ export default function MapaRutas({ municipio, rutas, resaltadas, limite, lugare
       cancelado = true
       observador?.disconnect()
       camiones.current = {}
+      capa3d.current = null
       mapa.current?.remove()
       mapa.current = null
     }
@@ -229,6 +252,7 @@ export default function MapaRutas({ municipio, rutas, resaltadas, limite, lugare
         el.querySelector('div').innerHTML = camionSvg(r.color)
       }
       el.classList.toggle('andando', r.activa)
+      el.classList.toggle('con-3d', con3d)
       el.title = `Camión ${r.camion} · ${r.nombre} · ${r.estadoNombre} (simulado)`
       el.querySelector('b').textContent = r.camion
       el.querySelector('div').style.transform = r.haciaOeste ? 'scaleX(-1)' : ''
@@ -239,6 +263,7 @@ export default function MapaRutas({ municipio, rutas, resaltadas, limite, lugare
       camiones.current[id].remove()
       delete camiones.current[id]
     }
+    capa3d.current?.actualizar(marcadas.map((r) => ({ id: r.id, ruta: r, avance: r.dibujo, activa: r.activa, color: r.color })))
   })
 
   const recentrar = () => setVuelta((v) => v + 1)

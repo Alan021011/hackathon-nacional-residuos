@@ -73,6 +73,8 @@ Rebuild the data (needs internet): `node scripts/generar-rutas.mjs` and `node sc
 - Street geometry and distances: OSRM public server over OpenStreetMap data, precomputed.
 - Recycling plants, shops and containers on the route map: OpenStreetMap via Overpass (© OpenStreetMap contributors, ODbL), plus the public places above. Unnamed places are left out and no contact data is stored.
 - Route map background: OpenFreeMap vector tiles, with OpenStreetMap raster tiles as fallback.
+- 3D garbage truck: "garbage-truck" from Kenney's Car Kit, CC0 (`public/modelos/camion-basura/LICENSE-Kenney.txt`). Drawn with three.js inside the map: it follows the street, turns its front wheels in curves, leans slightly when turning and tilts on slopes (slope exaggerated ×2.5 so it is visible).
+- Terrain for slopes: AWS Terrain Tiles (Mapzen terrarium encoding), shown with 1.4× exaggeration.
 - The "collections per day" chart assumes earlier days were completed: it is an example, there is no history.
 - Boundaries (lab-tecnosocial) are for reference only. Base map: OpenStreetMap contributors.
 - Requests, published points and reviews are stored in a local SQLite file (`data/`, not in git). No personal data is asked: a request only has material, approximate kg and zone.
