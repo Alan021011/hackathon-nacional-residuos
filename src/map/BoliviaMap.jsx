@@ -14,15 +14,15 @@ import { MATERIALES, mejorPrecio } from '../data/recolectores.js'
 const TINTA = Object.fromEntries(MATERIALES.map((m) => [m.id, m.tinta]))
 
 const DEPTO_COLOR = {
-  Chuquisaca: '#d7b07a',
-  'La Paz': '#c9846a',
-  Cochabamba: '#e2a23a',
-  Oruro: '#c4a484',
-  Potosí: '#b08968',
-  Tarija: '#d08a62',
-  'Santa Cruz': '#d9c27a',
-  Beni: '#8fa876',
-  Pando: '#7f9e90',
+  Chuquisaca: '#6fcf73',
+  'La Paz': '#2fbf6b',
+  Cochabamba: '#c4f542',
+  Oruro: '#9be27a',
+  Potosí: '#45c97c',
+  Tarija: '#86dc93',
+  'Santa Cruz': '#a6e65c',
+  Beni: '#58cc82',
+  Pando: '#35bd93',
 }
 
 const TILES =
@@ -30,7 +30,7 @@ const TILES =
 const LABELS =
   'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}'
 const MAX_BOUNDS = [
-  [-24.8, -72.2],
+  [-33, -73.5],
   [-8.6, -56.2],
 ]
 
@@ -41,6 +41,7 @@ export default function BoliviaMap({
   zona,
   puntos,
   base,
+  palabra,
   activos,
   selectedId,
   onDepto,
@@ -117,14 +118,14 @@ export default function BoliviaMap({
 
       {depto && munisDepto && (
         <GeoJSON
-          key={`${depto}-${zona ?? ''}-${puntos.length}`}
+          key={`${depto}-${zona ?? ''}-${palabra[0]}-${puntos.length}`}
           data={munisDepto}
           style={(feature) => estiloMuni(feature.properties.nombre_mun, zona, conteo)}
           onEachFeature={(feature, layer) => {
             const nombre = feature.properties.nombre_mun
             const n = conteo[nombre] || 0
             const texto = n
-              ? `${nombre} · ${n} ${n === 1 ? 'recolector' : 'recolectores'}`
+              ? `${nombre} · ${n} ${palabra[n === 1 ? 0 : 1]}`
               : nombre
             layer.bindTooltip(texto, { sticky: true, className: 'tip-muni' })
             layer.on({
@@ -146,14 +147,14 @@ export default function BoliviaMap({
       {depto && <Etiquetas />}
 
       {puntos.map((p) => {
-        const mejor = mejorPrecio(p, activos)
-        if (!mejor) return null
         const activo = p.id === selectedId
+        const mejor = p.tipo === 'planta' ? null : mejorPrecio(p, activos)
+        if (p.tipo !== 'planta' && !mejor) return null
         return (
           <Marker
             key={p.id}
             position={[p.lat, p.lng]}
-            icon={pinIcon(p, mejor, activo)}
+            icon={mejor ? pinIcon(p, mejor, activo) : plantaIcon(activo)}
             zIndexOffset={activo ? 800 : 500}
             eventHandlers={{ click: () => onPunto(p.id) }}
           >
@@ -221,9 +222,9 @@ function Mascara({ deptos }) {
       data={data}
       pane="mascara"
       style={{
-        fillColor: '#e4dfd6',
+        fillColor: '#0f4d30',
         fillOpacity: 1,
-        color: '#e4dfd6',
+        color: '#0f4d30',
         weight: 0,
         fillRule: 'evenodd',
       }}
@@ -248,7 +249,7 @@ function Etiquetas() {
 
 function margen() {
   if (window.innerWidth < 800) {
-    return { paddingTopLeft: [18, 18], paddingBottomRight: [18, 210] }
+    return { paddingTopLeft: [18, 18], paddingBottomRight: [18, Math.round(window.innerHeight * 0.48)] }
   }
   return { paddingTopLeft: [430, 36], paddingBottomRight: [40, 36] }
 }
@@ -274,10 +275,10 @@ function Encuadre({ depto, deptos, munisDepto, puntos }) {
 
 function estiloDepto(nombre) {
   return {
-    color: '#1c1612',
+    color: '#07321f',
     weight: nombre === 'Cochabamba' ? 2.2 : 1.25,
-    fillColor: DEPTO_COLOR[nombre] || '#d7b07a',
-    fillOpacity: nombre === 'Cochabamba' ? 0.78 : 0.62,
+    fillColor: DEPTO_COLOR[nombre] || '#6fcf73',
+    fillOpacity: nombre === 'Cochabamba' ? 1 : 0.85,
   }
 }
 
@@ -285,9 +286,9 @@ function estiloMuni(nombre, zona, conteo) {
   const n = conteo[nombre] || 0
   const selected = nombre === zona
   return {
-    color: selected ? '#1c1612' : n ? '#4a2e16' : '#8a7362',
+    color: selected ? '#07321f' : n ? '#0b6b3a' : '#5f9576',
     weight: selected ? 3 : n ? 2.2 : 1.1,
-    fillColor: n ? '#e2a23a' : '#f6efe4',
+    fillColor: n ? '#22c55e' : '#ffffff',
     fillOpacity: selected ? 0.48 : n ? 0.2 : 0.1,
   }
 }
@@ -301,8 +302,17 @@ function badgeIcon() {
   })
 }
 
+function plantaIcon(activo) {
+  return L.divIcon({
+    className: 'pin-icon',
+    html: `<div class="pin planta ${activo ? 'activo' : ''}"><strong>Planta</strong></div>`,
+    iconSize: [74, 34],
+    iconAnchor: [37, 34],
+  })
+}
+
 function pinIcon(recolector, mejor, activo) {
-  const tinta = TINTA[mejor.id] || '#1c1612'
+  const tinta = TINTA[mejor.id] || '#07321f'
   const viaje = recolector.transporte ? 'con' : 'sin'
   const precio = mejor.precio.toFixed(2).replace('.', ',')
   return L.divIcon({
