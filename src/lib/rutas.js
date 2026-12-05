@@ -1,5 +1,8 @@
 import RUTAS from '../data/rutasZonas.json'
 import { CALENDARIO, DIAS, SUPUESTOS, ZONAS } from '../data/zonas.js'
+import { posicion } from './recorrido.js'
+
+export { posicion }
 
 function distancia(a, b) {
   return Math.hypot(b[1] - a[1], (b[0] - a[0]) * Math.cos((a[1] * Math.PI) / 180))
@@ -53,17 +56,6 @@ function proximoDia(zona, dia) {
   return d === undefined ? '' : DIAS[d % 7].toLowerCase()
 }
 
-export function posicion(ruta, avance) {
-  const meta = avance * ruta.total
-  let i = 1
-  while (i < ruta.cortes.length - 1 && ruta.cortes[i] < meta) i++
-  const a = ruta.linea[i - 1]
-  const b = ruta.linea[i]
-  const paso = ruta.cortes[i] - ruta.cortes[i - 1]
-  const k = paso ? Math.min(Math.max((meta - ruta.cortes[i - 1]) / paso, 0), 1) : 0
-  return { lngLat: [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], haciaOeste: b[0] < a[0] }
-}
-
 export const horas = (km, paradas) => km / SUPUESTOS.kmPorHora + (paradas * SUPUESTOS.minutosPorParada) / 60
 
 export function totales(rutas, campo = 'km') {
@@ -103,6 +95,7 @@ export function simular(rutas, dia, segundos) {
       eta,
       proximo: estado === 'pendiente' ? proximoDia(ruta.zona, dia) : '',
       camion: `CB-${101 + i}`,
+      dibujo, // avance en el que se dibuja el camión (lo usa el camión 3D)
       ...posicion(ruta, dibujo),
     }
   })
