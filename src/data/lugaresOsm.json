@@ -1,0 +1,812 @@
+[
+ {
+  "id": "osm-n1796486871",
+  "tipo": "tienda",
+  "nombre": "Centro de Acopio",
+  "direccion": "Avenida Rubén Dario",
+  "horario": "",
+  "recibe": [
+   "Cartón",
+   "Papel"
+  ],
+  "lngLat": [
+   -66.14217,
+   -17.38078
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n3264534846",
+  "tipo": "caja",
+  "nombre": "Irlándés",
+  "direccion": "",
+  "horario": "",
+  "recibe": [
+   "Plástico"
+  ],
+  "lngLat": [
+   -66.13712,
+   -17.37769
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n3724109218",
+  "tipo": "tienda",
+  "nombre": "Centro de Acopio Copelme",
+  "direccion": "Avenida Libertador Simón Bolívar",
+  "horario": "",
+  "recibe": [
+   "Cartón",
+   "Papel"
+  ],
+  "lngLat": [
+   -66.16216,
+   -17.37486
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n4044430340",
+  "tipo": "tienda",
+  "nombre": "Centro de Acopio",
+  "direccion": "Avenida Oquendo",
+  "horario": "Mo-Fr 08:30-18:00; Sa 08:30-16:00; Su,PH Off",
+  "recibe": [
+   "Plástico",
+   "Cartón",
+   "Papel"
+  ],
+  "lngLat": [
+   -66.14872,
+   -17.39806
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n4113183443",
+  "tipo": "caja",
+  "nombre": "Contenedor Soterrado Plaza Oruro",
+  "direccion": "",
+  "horario": "24/7",
+  "recibe": [
+   "Plástico",
+   "Cartón",
+   "Papel",
+   "Vidrio",
+   "Metal",
+   "Orgánico"
+  ],
+  "lngLat": [
+   -66.15532,
+   -17.38159
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n4995779942",
+  "tipo": "caja",
+  "nombre": "Punto Verde Móvil",
+  "direccion": "",
+  "horario": "24/7",
+  "recibe": [
+   "Plástico",
+   "Cartón",
+   "Papel",
+   "Vidrio",
+   "Metal"
+  ],
+  "lngLat": [
+   -66.16145,
+   -17.38167
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n5030083917",
+  "tipo": "tienda",
+  "nombre": "Recumet Bolivia",
+  "direccion": "Avenida Eliodoro Villazón",
+  "horario": "Mo-Fr 08:00-18:00; Sa 08:00-13:00",
+  "recibe": [],
+  "lngLat": [
+   -66.10604,
+   -17.38486
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n5104336829",
+  "tipo": "tienda",
+  "nombre": "Zona Reciclaje",
+  "direccion": "",
+  "horario": "",
+  "recibe": [],
+  "lngLat": [
+   -66.17514,
+   -17.38157
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n9050073280",
+  "tipo": "caja",
+  "nombre": "Contenedor Soterrado Complejo de Squash",
+  "direccion": "",
+  "horario": "24/7",
+  "recibe": [
+   "Plástico",
+   "Cartón",
+   "Papel",
+   "Vidrio",
+   "Metal",
+   "Orgánico"
+  ],
+  "lngLat": [
+   -66.17591,
+   -17.3693
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n9116407563",
+  "tipo": "caja",
+  "nombre": "Contenedor Soterrado Plaza Franz Tamayo",
+  "direccion": "",
+  "horario": "24/7",
+  "recibe": [
+   "Plástico",
+   "Cartón",
+   "Papel",
+   "Vidrio",
+   "Metal",
+   "Orgánico"
+  ],
+  "lngLat": [
+   -66.16699,
+   -17.37485
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n9138966822",
+  "tipo": "caja",
+  "nombre": "Contenedor Soterrado Barrientos y República",
+  "direccion": "",
+  "horario": "24/7",
+  "recibe": [
+   "Plástico",
+   "Cartón",
+   "Papel",
+   "Vidrio",
+   "Metal",
+   "Orgánico"
+  ],
+  "lngLat": [
+   -66.15168,
+   -17.41684
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n9666318085",
+  "tipo": "caja",
+  "nombre": "Contenedor Soterrado Parque Carlos De la Torre",
+  "direccion": "",
+  "horario": "24/7",
+  "recibe": [
+   "Plástico",
+   "Cartón",
+   "Papel",
+   "Vidrio",
+   "Metal",
+   "Orgánico"
+  ],
+  "lngLat": [
+   -66.1455,
+   -17.38998
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n9684076063",
+  "tipo": "caja",
+  "nombre": "Contenedor Soterrado Víctor Ustariz",
+  "direccion": "",
+  "horario": "24/7",
+  "recibe": [
+   "Plástico",
+   "Cartón",
+   "Papel",
+   "Vidrio",
+   "Metal",
+   "Orgánico"
+  ],
+  "lngLat": [
+   -66.1753,
+   -17.39625
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n9794007608",
+  "tipo": "caja",
+  "nombre": "Punto de Reciclaje",
+  "direccion": "",
+  "horario": "24/7",
+  "recibe": [
+   "Plástico"
+  ],
+  "lngLat": [
+   -66.14831,
+   -17.38079
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n9795352745",
+  "tipo": "caja",
+  "nombre": "Contenedor Soterrado Instituto Americano",
+  "direccion": "",
+  "horario": "24/7",
+  "recibe": [
+   "Plástico",
+   "Cartón",
+   "Papel",
+   "Vidrio",
+   "Metal",
+   "Orgánico"
+  ],
+  "lngLat": [
+   -66.15368,
+   -17.37007
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n9797624530",
+  "tipo": "caja",
+  "nombre": "Punto de Reciclaje",
+  "direccion": "",
+  "horario": "24/7",
+  "recibe": [
+   "Plástico"
+  ],
+  "lngLat": [
+   -66.16082,
+   -17.3801
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n9826764240",
+  "tipo": "caja",
+  "nombre": "Contenedor Soterrado Parque Lincoln",
+  "direccion": "",
+  "horario": "24/7",
+  "recibe": [
+   "Plástico",
+   "Cartón",
+   "Papel",
+   "Vidrio",
+   "Metal",
+   "Orgánico"
+  ],
+  "lngLat": [
+   -66.16558,
+   -17.37064
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n9973573051",
+  "tipo": "caja",
+  "nombre": "Contenedor Soterrado Jardinera América Este",
+  "direccion": "",
+  "horario": "24/7",
+  "recibe": [
+   "Plástico",
+   "Cartón",
+   "Papel",
+   "Vidrio",
+   "Metal",
+   "Orgánico"
+  ],
+  "lngLat": [
+   -66.13711,
+   -17.37409
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n10059740696",
+  "tipo": "caja",
+  "nombre": "Contenedor Soterrado Papa Paulo",
+  "direccion": "",
+  "horario": "24/7",
+  "recibe": [
+   "Plástico",
+   "Cartón",
+   "Papel",
+   "Vidrio",
+   "Metal",
+   "Orgánico"
+  ],
+  "lngLat": [
+   -66.14751,
+   -17.38383
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n10062593320",
+  "tipo": "caja",
+  "nombre": "Contenedor Soterrado Parque Franz Tamayo",
+  "direccion": "",
+  "horario": "24/7",
+  "recibe": [
+   "Plástico",
+   "Cartón",
+   "Papel",
+   "Vidrio",
+   "Metal",
+   "Orgánico"
+  ],
+  "lngLat": [
+   -66.1365,
+   -17.3923
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n10196322345",
+  "tipo": "caja",
+  "nombre": "Contenedor Soterrado Parque Facundo Quiroga",
+  "direccion": "",
+  "horario": "24/7",
+  "recibe": [
+   "Plástico",
+   "Cartón",
+   "Papel",
+   "Vidrio",
+   "Metal",
+   "Orgánico"
+  ],
+  "lngLat": [
+   -66.14101,
+   -17.37251
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n10197986182",
+  "tipo": "caja",
+  "nombre": "Contenedor Soterrado Parque del Maestro",
+  "direccion": "",
+  "horario": "24/7",
+  "recibe": [
+   "Plástico",
+   "Cartón",
+   "Papel",
+   "Vidrio",
+   "Metal",
+   "Orgánico"
+  ],
+  "lngLat": [
+   -66.13785,
+   -17.39713
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n10197986183",
+  "tipo": "caja",
+  "nombre": "Contenedor Soterrado Plaza Papa Pío XII",
+  "direccion": "",
+  "horario": "24/7",
+  "recibe": [
+   "Plástico",
+   "Cartón",
+   "Papel",
+   "Vidrio",
+   "Metal",
+   "Orgánico"
+  ],
+  "lngLat": [
+   -66.14875,
+   -17.38258
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n10227764485",
+  "tipo": "caja",
+  "nombre": "Contenedor Soterrado Plaza Sucre",
+  "direccion": "",
+  "horario": "24/7",
+  "recibe": [
+   "Plástico",
+   "Cartón",
+   "Papel",
+   "Vidrio",
+   "Metal",
+   "Orgánico"
+  ],
+  "lngLat": [
+   -66.14754,
+   -17.39251
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n10227801272",
+  "tipo": "caja",
+  "nombre": "Contenedor Soterrado Plaza del Maestro",
+  "direccion": "",
+  "horario": "24/7",
+  "recibe": [
+   "Plástico",
+   "Cartón",
+   "Papel",
+   "Vidrio",
+   "Metal",
+   "Orgánico"
+  ],
+  "lngLat": [
+   -66.13961,
+   -17.39393
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n10279604320",
+  "tipo": "caja",
+  "nombre": "Contenedor Soterrado Guillermo Urquidi",
+  "direccion": "",
+  "horario": "24/7",
+  "recibe": [
+   "Plástico",
+   "Cartón",
+   "Papel",
+   "Vidrio",
+   "Metal",
+   "Orgánico"
+  ],
+  "lngLat": [
+   -66.1434,
+   -17.39555
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n11399717238",
+  "tipo": "caja",
+  "nombre": "Punto Verde Pacata",
+  "direccion": "",
+  "horario": "24/7",
+  "recibe": [
+   "Plástico",
+   "Papel",
+   "Vidrio",
+   "Metal"
+  ],
+  "lngLat": [
+   -66.1122,
+   -17.37327
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n11430380079",
+  "tipo": "caja",
+  "nombre": "Contenedor Soterrado Plaza Jaime Zudañez",
+  "direccion": "",
+  "horario": "24/7",
+  "recibe": [
+   "Plástico",
+   "Cartón",
+   "Papel",
+   "Vidrio",
+   "Metal",
+   "Orgánico"
+  ],
+  "lngLat": [
+   -66.13343,
+   -17.42028
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n11722153979",
+  "tipo": "caja",
+  "nombre": "Contenedor Soterrado Simón López",
+  "direccion": "",
+  "horario": "24/7",
+  "recibe": [
+   "Plástico",
+   "Cartón",
+   "Papel",
+   "Vidrio",
+   "Metal",
+   "Orgánico"
+  ],
+  "lngLat": [
+   -66.18491,
+   -17.35689
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n11722153980",
+  "tipo": "caja",
+  "nombre": "Contenedor Soterrado Las Begonias",
+  "direccion": "",
+  "horario": "24/7",
+  "recibe": [
+   "Plástico",
+   "Cartón",
+   "Papel",
+   "Vidrio",
+   "Metal",
+   "Orgánico"
+  ],
+  "lngLat": [
+   -66.13836,
+   -17.36555
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n11722153981",
+  "tipo": "caja",
+  "nombre": "Contenedor Soterrado Gualberto Villarroel",
+  "direccion": "",
+  "horario": "24/7",
+  "recibe": [
+   "Plástico",
+   "Cartón",
+   "Papel",
+   "Vidrio",
+   "Metal",
+   "Orgánico"
+  ],
+  "lngLat": [
+   -66.15807,
+   -17.36771
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-n11722153982",
+  "tipo": "caja",
+  "nombre": "Contenedor Soterrado Copacabana",
+  "direccion": "",
+  "horario": "24/7",
+  "recibe": [
+   "Plástico",
+   "Cartón",
+   "Papel",
+   "Vidrio",
+   "Metal",
+   "Orgánico"
+  ],
+  "lngLat": [
+   -66.16162,
+   -17.42578
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-w359268962",
+  "tipo": "planta",
+  "nombre": "Planta Municipal de Recuperación de Residuos Sólidos Reciclables",
+  "direccion": "Avenida Merluza",
+  "horario": "",
+  "recibe": [],
+  "lngLat": [
+   -66.12638,
+   -17.47339
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-w429009015",
+  "tipo": "planta",
+  "nombre": "Compostería Tiquipaya",
+  "direccion": "",
+  "horario": "",
+  "recibe": [
+   "Orgánico"
+  ],
+  "lngLat": [
+   -66.2119,
+   -17.3375
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-w430132386",
+  "tipo": "planta",
+  "nombre": "Planta de Clasificación de Residuos Reciclables",
+  "direccion": "",
+  "horario": "Mo-Fr 08:00-16:00",
+  "recibe": [
+   "Plástico",
+   "Cartón",
+   "Papel",
+   "Vidrio",
+   "Metal"
+  ],
+  "lngLat": [
+   -65.99965,
+   -17.44061
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-w581363534",
+  "tipo": "tienda",
+  "nombre": "Bloque Residuos Sólidos",
+  "direccion": "Avenida Blanco Galindo",
+  "horario": "",
+  "recibe": [],
+  "lngLat": [
+   -66.20648,
+   -17.39526
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-w786390099",
+  "tipo": "tienda",
+  "nombre": "RECUMET",
+  "direccion": "Avenida Décima Cuarta",
+  "horario": "Mo-Fr 08:00-17:00; Sa 08:00-13:00; Su,PH off",
+  "recibe": [
+   "Metal"
+  ],
+  "lngLat": [
+   -66.06544,
+   -17.4001
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-w1001898219",
+  "tipo": "tienda",
+  "nombre": "EMPACAR",
+  "direccion": "",
+  "horario": "",
+  "recibe": [],
+  "lngLat": [
+   -66.18606,
+   -17.43979
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-w1038586752",
+  "tipo": "tienda",
+  "nombre": "Defensores del Medio Ambiente",
+  "direccion": "Avenida Salamanca",
+  "horario": "Mo-Fr 08:00-18:30; Sa 08:00-14:30; Su,PH Off",
+  "recibe": [
+   "Plástico",
+   "Cartón",
+   "Papel",
+   "Metal"
+  ],
+  "lngLat": [
+   -66.15439,
+   -17.38661
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-w1080611769",
+  "tipo": "tienda",
+  "nombre": "CADEMET",
+  "direccion": "",
+  "horario": "Mo-Fr 08:00-12:00,13:30-17:00; Sa 08:00-15:00",
+  "recibe": [
+   "Metal"
+  ],
+  "lngLat": [
+   -66.23848,
+   -17.38746
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-w1098745461",
+  "tipo": "tienda",
+  "nombre": "Recicladora Salvatierra",
+  "direccion": "Avenida Arquímedes",
+  "horario": "",
+  "recibe": [
+   "Metal"
+  ],
+  "lngLat": [
+   -66.20217,
+   -17.40039
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-w1125319492",
+  "tipo": "tienda",
+  "nombre": "Recicladora García",
+  "direccion": "",
+  "horario": "",
+  "recibe": [
+   "Plástico"
+  ],
+  "lngLat": [
+   -66.30758,
+   -17.40248
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-w1272161291",
+  "tipo": "tienda",
+  "nombre": "Reciclaje",
+  "direccion": "",
+  "horario": "",
+  "recibe": [
+   "Plástico",
+   "Cartón",
+   "Papel",
+   "Vidrio",
+   "Metal"
+  ],
+  "lngLat": [
+   -66.18379,
+   -17.35026
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-w1514084926",
+  "tipo": "tienda",
+  "nombre": "EcoGrupo",
+  "direccion": "",
+  "horario": "",
+  "recibe": [
+   "Plástico"
+  ],
+  "lngLat": [
+   -66.09645,
+   -17.38792
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-w1539808395",
+  "tipo": "tienda",
+  "nombre": "GreenSide Solutions",
+  "direccion": "Calle Cañada de Cochabamba",
+  "horario": "Mo-Fr 08:00-18:30; Sa 08:00-13:30; Su,PH off",
+  "recibe": [],
+  "lngLat": [
+   -66.18616,
+   -17.40125
+  ],
+  "fuente": "OpenStreetMap"
+ },
+ {
+  "id": "osm-w1588440228",
+  "tipo": "tienda",
+  "nombre": "Eco Metales",
+  "direccion": "",
+  "horario": "Mo-Sa 08:00-18:00; Su,PH off",
+  "recibe": [
+   "Metal"
+  ],
+  "lngLat": [
+   -66.12678,
+   -17.45496
+  ],
+  "fuente": "OpenStreetMap"
+ }
+]
