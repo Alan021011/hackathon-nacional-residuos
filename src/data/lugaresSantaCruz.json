@@ -1,0 +1,128 @@
+{
+ "fuente": "OpenStreetMap (ODbL)",
+ "descargado": "2026-12-06",
+ "lugares": [
+  {
+   "id": "osm-node-4109444794",
+   "tipo": "contenedor",
+   "nombre": "contenedor de basura",
+   "lat": -17.7959458,
+   "lng": -63.2037096,
+   "recibe": [
+    "basura"
+   ],
+   "horario": null,
+   "operador": null,
+   "fuente": "OpenStreetMap",
+   "verificacion": "comunitario"
+  },
+  {
+   "id": "osm-node-4229090433",
+   "tipo": "reciclaje",
+   "nombre": "Recolectora Arenales",
+   "lat": -17.7808499,
+   "lng": -63.1731304,
+   "recibe": [],
+   "horario": null,
+   "operador": null,
+   "fuente": "OpenStreetMap",
+   "verificacion": "comunitario"
+  },
+  {
+   "id": "osm-node-4346705989",
+   "tipo": "contenedor",
+   "nombre": "Contenedor de basura",
+   "lat": -17.7530374,
+   "lng": -63.152577,
+   "recibe": [
+    "basura"
+   ],
+   "horario": null,
+   "operador": null,
+   "fuente": "OpenStreetMap",
+   "verificacion": "comunitario"
+  },
+  {
+   "id": "osm-node-4484651390",
+   "tipo": "contenedor",
+   "nombre": "Contenedor de basura",
+   "lat": -17.8097632,
+   "lng": -63.1931009,
+   "recibe": [
+    "basura"
+   ],
+   "horario": null,
+   "operador": null,
+   "fuente": "OpenStreetMap",
+   "verificacion": "comunitario"
+  },
+  {
+   "id": "osm-node-5082534727",
+   "tipo": "contenedor",
+   "nombre": "Contenedor de basura",
+   "lat": -17.7435218,
+   "lng": -63.1956931,
+   "recibe": [
+    "basura"
+   ],
+   "horario": null,
+   "operador": "Canal Izutu y canal Sirari",
+   "fuente": "OpenStreetMap",
+   "verificacion": "comunitario"
+  },
+  {
+   "id": "osm-node-9414237557",
+   "tipo": "contenedor",
+   "nombre": "Contenedor de basura",
+   "lat": -17.8084951,
+   "lng": -63.2130574,
+   "recibe": [
+    "basura"
+   ],
+   "horario": null,
+   "operador": null,
+   "fuente": "OpenStreetMap",
+   "verificacion": "comunitario"
+  },
+  {
+   "id": "osm-node-12757639003",
+   "tipo": "contenedor",
+   "nombre": "Contenedor de basura",
+   "lat": -17.8077469,
+   "lng": -63.208992,
+   "recibe": [
+    "plastico"
+   ],
+   "horario": null,
+   "operador": null,
+   "fuente": "OpenStreetMap",
+   "verificacion": "comunitario"
+  },
+  {
+   "id": "osm-way-442455203",
+   "tipo": "reciclaje",
+   "nombre": "Chatarrería El Gordito",
+   "lat": -17.8272975,
+   "lng": -63.2039618,
+   "recibe": [],
+   "horario": null,
+   "operador": null,
+   "fuente": "OpenStreetMap",
+   "verificacion": "comunitario"
+  },
+  {
+   "id": "osm-way-538349811",
+   "tipo": "reciclaje",
+   "nombre": "Empresa Boliviana de Reciclaje Electrónico",
+   "lat": -17.8160646,
+   "lng": -63.2234952,
+   "recibe": [
+    "electronicos"
+   ],
+   "horario": null,
+   "operador": "BOLREC SRL",
+   "fuente": "OpenStreetMap",
+   "verificacion": "comunitario"
+  }
+ ]
+}
