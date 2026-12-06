@@ -1,5 +1,6 @@
 import express from 'express'
 import { CENTRO_DEMO } from './contenedores.js'
+import { buscarDireccion, coordenadasDeTexto, esEnlaceDeMaps, lugaresCerca, resolverEnlace } from './mapas.js'
 import { existsSync } from 'node:fs'
 import { validarDeposito, validarEntrega, validarPunto, validarRecojo, validarRespuesta, validarRevision, validarSolicitud } from './validar.js'
 
@@ -29,7 +30,7 @@ function crearEventos() {
   }
 }
 
-export function crearApp(db, { estaticos, direcciones = [] } = {}) {
+export function crearApp(db, { estaticos, direcciones = [], red = {} } = {}) {
   const app = express()
   const eventos = crearEventos()
   app.use(express.json({ limit: '20kb' }))
@@ -121,6 +122,36 @@ export function crearApp(db, { estaticos, direcciones = [] } = {}) {
     const r = db.registrarEntrega(v.valor)
     if (r.nuevo) eventos.emitir('contenedores', panel())
     res.status(r.nuevo ? 201 : 200).json(r)
+  })
+
+  // CICLO MAPS: de lo que escribe la persona (enlace de Google Maps, coordenadas o dirección) a un punto del mapa.
+  app.get('/api/mapas/ubicar', async (req, res) => {
+    const q = String(req.query.q ?? '').trim()
+    if (!q || q.length > 600) return invalido(res, ['Escribe una dirección, unas coordenadas o un enlace de Google Maps.'])
+    try {
+      const coordenadas = coordenadasDeTexto(q)
+      if (coordenadas) return res.json({ resultados: [{ ...coordenadas, nombre: 'Coordenadas escritas' }], via: 'coordenadas' })
+      if (esEnlaceDeMaps(q)) {
+        const punto = await resolverEnlace(q, red)
+        return res.json({ resultados: punto ? [{ ...punto, nombre: punto.nombre ?? 'Enlace de Google Maps' }] : [], via: 'enlace' })
+      }
+      res.json({ resultados: await buscarDireccion(q, red), via: 'busqueda' })
+    } catch (error) {
+      console.warn('ubicar:', error.message)
+      res.status(502).json({ error: 'No se pudo consultar el buscador de direcciones. Prueba con un enlace o coordenadas.' })
+    }
+  })
+
+  app.get('/api/mapas/cerca', async (req, res) => {
+    const lat = Number(req.query.lat)
+    const lng = Number(req.query.lng)
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return invalido(res, ['lat y lng inválidos.'])
+    try {
+      res.json({ lugares: await lugaresCerca(lat, lng, 3000, red), fuente: 'OpenStreetMap', consultado: new Date().toISOString() })
+    } catch (error) {
+      console.warn('cerca:', error.message)
+      res.status(502).json({ error: 'OpenStreetMap no respondió. Se muestran solo los puntos guardados.', lugares: [] })
+    }
   })
 
   app.use('/api', (req, res) => res.status(404).json({ error: 'Ruta no encontrada.' }))
