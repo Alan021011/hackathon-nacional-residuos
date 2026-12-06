@@ -819,3 +819,8 @@ html, body, #root, .pagina { background: var(--bosque); }
 .selector-idioma button { min-width: 44px; min-height: 36px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: inherit; font-weight: 700; cursor: pointer; }
 .selector-idioma button[aria-pressed='true'] { background: #b8f23c; color: #0c2a1b; }
 .selector-idioma button:focus-visible { outline: 3px solid #1d6fd1; outline-offset: 1px; }
+
+/* Aviso cuando una parte de la página no se pudo cargar */
+.si-falla { display: grid; justify-items: start; gap: 10px; margin: 24px auto; max-width: 520px; padding: 16px; border: 1px solid #f3b2a9; border-radius: 12px; background: #fff; color: #12263f; }
+.si-falla p { margin: 0; }
+.si-falla button { min-height: 44px; border: 0; border-radius: 9px; background: #12263f; color: #fff; padding: 8px 18px; font-weight: 700; cursor: pointer; }

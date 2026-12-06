@@ -4,10 +4,12 @@ import { readFileSync } from 'node:fs'
 import { CAPAS, GUIA, RUTAS_SCZ, LUGARES } from '../src/data/catalogo.js'
 import { MODALIDAD, VERIFICACION, servicioEn } from '../src/lib/servicios.js'
 import { CONTENEDORES_DEMO, CENTRO_DEMO } from '../server/contenedores.js'
+import { TIPO_REPORTE } from '../src/gestion/useReportes.js'
 
 const ARCHIVOS = [
   'src/App.jsx', 'src/views/VistaInicio.jsx', 'src/views/VistaDatos.jsx', 'src/views/VistaContenedor.jsx', 'src/views/VistaContenedores.jsx',
   'src/views/VistaOperador.jsx', 'src/views/VistaCentro.jsx', 'src/components/EvaluacionContaminacion.jsx', 'src/map/MapaPublico3d.jsx', 'src/components/EstadoConexion.jsx',
+  'src/gestion/PanelGestion.jsx', 'src/components/SiFalla.jsx', 'src/gestion/ResumenGestion.jsx', 'src/gestion/ReportesVecinos.jsx',
 ]
 const raiz = new URL('../', import.meta.url)
 
@@ -33,6 +35,15 @@ export function clavesDeDatos() {
   for (const r of RUTAS_SCZ.rutas) { add(r.nombre); add(r.vehiculo) }
   for (const x of CONTENEDORES_DEMO) { add(x.nombre); add(x.lugar) }
   add(CENTRO_DEMO.nombre)
+  Object.values(TIPO_REPORTE).forEach(add)
+  // Secciones del panel de gestión: [id, ícono, 'Nombre', 'Qué se ve'].
+  const panel = readFileSync(new URL('src/gestion/PanelGestion.jsx', raiz), 'utf8')
+  for (const m of panel.matchAll(/\['[a-z]+', '[a-z]+', '([^']+)', '([^']*)'\]/g)) { add(m[1]); add(m[2]) }
+  for (const m of panel.matchAll(/\['[a-z]+', '([^']+)'\],/g)) add(m[1])
+  // Indicadores y pasos del resumen: ['tono', 'ícono', 'Nombre', ...].
+  const resumen = readFileSync(new URL('src/gestion/ResumenGestion.jsx', raiz), 'utf8')
+  for (const m of resumen.matchAll(/\['[a-z]+', '[a-z]+', '([^']+)'/g)) add(m[1])
+  for (const m of resumen.matchAll(/\['[a-z]+', '([A-ZÁÉÍÓÚ][^']+)', [a-z.]+, '[a-z]+'\]/g)) add(m[1])
   // Servicio por zona en Santa Cruz: un punto por anillo.
   for (const km of [0.5, 1.6, 3, 6]) {
     const s = servicioEn({ lat: -17.7833 + km / 110.6, lng: -63.1821 })

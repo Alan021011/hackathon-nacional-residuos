@@ -10,45 +10,36 @@ import { useSincronizado } from './datos/useSincronizado.js'
 import EstadoConexion from './components/EstadoConexion.jsx'
 import { RECOLECTORES } from './data/recolectores.js'
 import SelectorIdioma from './components/SelectorIdioma.jsx'
+import SiFalla from './components/SiFalla.jsx'
 import { t, useIdioma } from './i18n/idioma.js'
 
-// El tablero trae su propio motor de mapas: se carga solo al abrirlo.
-const VistaRutas = lazy(() => import('./views/VistaRutas.jsx'))
-const VistaPanel = lazy(() => import('./views/VistaPanel.jsx'))
-// El tablero trae su propio motor de mapas: se carga solo al abrirlo.
 const VistaInicio = lazy(() => import('./views/VistaInicio.jsx'))
-const VistaDatos = lazy(() => import('./views/VistaDatos.jsx'))
-const VistaContenedores = lazy(() => import('./views/VistaContenedores.jsx'))
-const VistaOperador = lazy(() => import('./views/VistaOperador.jsx'))
-const VistaCentro = lazy(() => import('./views/VistaCentro.jsx'))
+// Panel de gestión: menú lateral con rutas, contenedores, recolección, centro, reportes, escáner y datos.
+const PanelGestion = lazy(() => import('./gestion/PanelGestion.jsx'))
 
-const VISTAS = [
-  ['inicio', 'Inicio'],
-  ['mapa', 'Mapa'],
-  ['rutas', 'Rutas'],
-  ['contenedores', 'Contenedores'],
-  ['operador', 'Operador'],
-  ['centro', 'Centro'],
-  ['detector', 'Detector'],
-  ['camara', 'Cámara'],
-  ['panel', 'En vivo'],
-  ['datos', 'Datos e IA'],
-  ['ideas', 'Ideas'],
-  ['recolector', 'Recolector'],
-]
+// Pantallas públicas o del prototipo anterior que se abren a pantalla completa.
+const SUELTAS = ['inicio', 'mapa', 'detector', 'camara', 'ideas', 'recolector']
+
+// Enlaces de antes (QR, NFC, README): siguen funcionando y abren la sección del panel.
+const ALIAS = { rutas: 'rutas', contenedores: 'contenedores', operador: 'recoleccion', centro: 'centro', panel: 'escaner', datos: 'datos' }
 
 // El celular entra con `#celular=CODIGO` desde el QR del panel.
 const salaDeUrl = () => window.location.hash.match(/^#celular=([a-z0-9]{8,16})$/)?.[1]
 
+// Devuelve 'celular', una pantalla suelta o 'gestion/<seccion>'.
 const vistaDeUrl = () => {
   if (salaDeUrl()) return 'celular'
   const id = window.location.hash.slice(1)
-  return VISTAS.some(([v]) => v === id) ? id : 'inicio'
+  if (id === 'gestion') return 'gestion/resumen'
+  if (id.startsWith('gestion/')) return id
+  if (ALIAS[id]) return `gestion/${ALIAS[id]}`
+  return SUELTAS.includes(id) ? id : 'inicio'
 }
 
 export default function App() {
   useIdioma()
   const [vista, setVista] = useState(vistaDeUrl)
+  const enGestion = vista.startsWith('gestion/')
   const [deptos, setDeptos] = useState(null)
   const [munis, setMunis] = useState(null)
   const [error, setError] = useState('')
@@ -114,21 +105,24 @@ export default function App() {
   }
 
   return (
+    <SiFalla key={vista}>
     <div className="pagina">
-      {vista !== 'celular' && (
+      {vista !== 'celular' && !enGestion && (
         <nav className="barra">
           <button type="button" className="marca" onClick={() => { setInicio(null); ir('inicio') }}>CICLO</button>
           <div>
-            {VISTAS.map(([id, nombre]) => (
-              <button key={id} type="button" aria-current={vista === id ? 'page' : undefined} onClick={() => ir(id)}>
-                {t(nombre)}
-                {id === 'recolector' && pendientes > 0 && <b>{pendientes}</b>}
-              </button>
-            ))}
+            <button type="button" aria-current={vista === 'inicio' ? 'page' : undefined} onClick={() => ir('inicio')}>{t('CICLO MAPS')}</button>
+            <button type="button" onClick={() => ir('gestion')}>{t('Panel de gestión')}</button>
+            {vista === 'recolector' && pendientes > 0 && <b>{pendientes}</b>}
           </div>
           <SelectorIdioma />
           <EstadoConexion conexion={datos.conexion} pendientes={datos.pendientesDeEnvio} />
         </nav>
+      )}
+      {enGestion && (
+        <Suspense fallback={<p className="vista">{t('Cargando…')}</p>}>
+          <PanelGestion seccion={vista.slice(8)} ir={ir} munis={munis} conexion={datos.conexion} pendientes={datos.pendientesDeEnvio} />
+        </Suspense>
       )}
       {datos.aviso && (
         <p className="alerta aviso-global" role="alert">
@@ -138,24 +132,6 @@ export default function App() {
       {vista === 'inicio' && (
         <Suspense fallback={<p className="vista">{t('Cargando…')}</p>}>
           <VistaInicio ir={ir} />
-        </Suspense>
-      )}
-
-      {vista === 'contenedores' && (
-        <Suspense fallback={<p className="vista">{t('Cargando contenedores…')}</p>}>
-          <VistaContenedores />
-        </Suspense>
-      )}
-
-      {(vista === 'operador' || vista === 'centro') && (
-        <Suspense fallback={<p className="vista">{t('Cargando…')}</p>}>
-          {vista === 'operador' ? <VistaOperador /> : <VistaCentro />}
-        </Suspense>
-      )}
-
-      {vista === 'rutas' && (
-        <Suspense fallback={<p className="vista">{t('Cargando rutas…')}</p>}>
-          <VistaRutas munis={munis} ir={ir} />
         </Suspense>
       )}
 
@@ -174,20 +150,11 @@ export default function App() {
       )}
       {vista === 'camara' && <VistaCamara />}
       {vista === 'celular' && <VistaCelular sala={salaDeUrl()} />}
-      {vista === 'panel' && (
-        <Suspense fallback={<p className="vista">Cargando panel…</p>}>
-          <VistaPanel />
-        </Suspense>
-      )}
-      {vista === 'datos' && (
-        <Suspense fallback={<p className="vista">{t('Cargando…')}</p>}>
-          <VistaDatos />
-        </Suspense>
-      )}
       {vista === 'ideas' && <VistaIdeas />}
       {vista === 'recolector' && (
         <VistaRecolector deptos={deptos} solicitudes={solicitudes} onResponder={responder} onPublicar={publicar} />
       )}
     </div>
+    </SiFalla>
   )
 }

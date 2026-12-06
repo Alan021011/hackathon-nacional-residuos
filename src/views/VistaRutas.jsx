@@ -42,7 +42,8 @@ function descargar(municipio, dia, rutas) {
   URL.revokeObjectURL(enlace.href)
 }
 
-export default function VistaRutas({ municipioInicial, munis, ir }) {
+// incrustado: dentro del panel de gestión, que ya trae la marca y el menú lateral.
+export default function VistaRutas({ municipioInicial, munis, ir, incrustado = false }) {
   const [ahora, setAhora] = useState(() => new Date())
   const [inicio] = useState(() => Date.now())
   const [municipioId, setMunicipioId] = useState(municipioInicial ?? 'Cochabamba')
@@ -143,11 +144,13 @@ export default function VistaRutas({ municipioInicial, munis, ir }) {
   const alternarZona = (z) => { setZona((a) => (a === z ? 'todas' : z)); setEstado('todos') }
 
   return (
-    <div className="tablero">
-      <div className="t-marca">
-        <span><Icono nombre="hoja" tam={22} /></span>
-        <div><strong>CACHIVACHE</strong><small>Gestión de residuos</small></div>
-      </div>
+    <div className={`tablero${incrustado ? ' incrustado' : ''}`}>
+      {!incrustado && (
+        <div className="t-marca">
+          <span><Icono nombre="hoja" tam={22} /></span>
+          <div><strong>CICLO</strong><small>Gestión de residuos</small></div>
+        </div>
+      )}
 
       <header className="t-cabeza">
         <div className="t-titulo">
@@ -166,13 +169,18 @@ export default function VistaRutas({ municipioInicial, munis, ir }) {
         <select aria-label="Día" value={dia} onChange={(e) => { setDia(Number(e.target.value)); setZona('todas'); setEstado('todos') }}>
           {[1, 2, 3, 4, 5, 6, 0].map((d) => <option key={d} value={d}>{DIAS[d]}{d === ahora.getDay() ? ' (hoy)' : ''}</option>)}
         </select>
+        {incrustado && (
+          <button type="button" className="t-csv" title="Descargar las rutas del día en CSV" onClick={() => descargar(municipio.nombre, dia, rutas)}>
+            <Icono nombre="reporte" />CSV
+          </button>
+        )}
         <button type="button" className="t-campana" title={`${cuentaEstado('retrasada')} ruta retrasada (simulado)`} onClick={() => elegir('alertas', 'camiones')}>
           <Icono nombre="alerta" />
           {cuentaEstado('retrasada') > 0 && <b>{cuentaEstado('retrasada')}</b>}
         </button>
       </header>
 
-      <nav className="t-menu" aria-label="Secciones del tablero">
+      {!incrustado && <nav className="t-menu" aria-label="Secciones del tablero">
         {MENU.map(([id, icono, nombre, panel]) => (
           <button key={id} type="button" aria-current={seccion === id ? 'page' : undefined} disabled={!icono}
             title={icono ? undefined : 'Todavía no está construido'} onClick={() => elegir(id, panel)}>
@@ -184,7 +192,7 @@ export default function VistaRutas({ municipioInicial, munis, ir }) {
           <Icono nombre="motor" tam={28} />
           <div><strong>MOTOR DE RUTAS</strong><span>● Activo</span></div>
         </div>
-      </nav>
+      </nav>}
 
       <main className="t-cuerpo">
         <ul className="t-indicadores">

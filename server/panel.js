@@ -3,7 +3,7 @@
 import express from 'express'
 import { fileURLToPath } from 'node:url'
 import { crearRele } from './camara.js'
-import { rutaEnlace } from './enlace.js'
+import { rutaEnlace, rutaInstancia } from './enlace.js'
 
 const PUERTO = Number(process.env.PANEL_PORT) || 5444
 const estaticos = fileURLToPath(new URL('../dist', import.meta.url))
@@ -17,6 +17,7 @@ app.use((req, res, next) => {
 
 // Enlace público para el código QR.
 app.get('/api/enlace', rutaEnlace)
+app.get('/api/instancia', rutaInstancia)
 
 app.use(crearRele())
 app.use('/api', (req, res) => res.status(404).json({ error: 'Ruta no encontrada.' }))

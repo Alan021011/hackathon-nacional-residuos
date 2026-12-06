@@ -228,3 +228,8 @@
 .mr-camion.con-3d { display: flex; flex-direction: column-reverse; align-items: center; }
 .mr-camion.con-3d > div { visibility: hidden; height: 30px; }
 .mr-camion.con-3d b { font-size: 10px; padding: 1px 6px; }
+
+/* Dentro del panel de gestión: sin marca ni menú propios. */
+.tablero.incrustado { grid-template-columns: minmax(0, 1fr); }
+.tablero .t-csv { display: flex; align-items: center; gap: 4px; flex: none; border: 1px solid #e3e9ef; border-radius: 7px; background: #fff; padding: 5px 8px; font-size: 11px; font-weight: 700; }
+.tablero .t-csv:hover { background: #f0f5f9; }
