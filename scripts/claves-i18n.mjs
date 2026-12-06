@@ -7,7 +7,7 @@ import { CONTENEDORES_DEMO, CENTRO_DEMO } from '../server/contenedores.js'
 import { TIPO_REPORTE } from '../src/gestion/useReportes.js'
 
 const ARCHIVOS = [
-  'src/App.jsx', 'src/views/VistaInicio.jsx', 'src/views/VistaDatos.jsx', 'src/views/VistaContenedor.jsx', 'src/views/VistaContenedores.jsx',
+  'src/App.jsx', 'src/views/VistaInicio.jsx', 'src/views/VistaLanding.jsx', 'src/views/VistaDatos.jsx', 'src/views/VistaContenedor.jsx', 'src/views/VistaContenedores.jsx',
   'src/views/VistaOperador.jsx', 'src/views/VistaCentro.jsx', 'src/components/EvaluacionContaminacion.jsx', 'src/map/MapaPublico3d.jsx', 'src/components/EstadoConexion.jsx',
   'src/gestion/PanelGestion.jsx', 'src/components/SiFalla.jsx', 'src/gestion/ResumenGestion.jsx', 'src/gestion/ReportesVecinos.jsx',
 ]
@@ -40,6 +40,11 @@ export function clavesDeDatos() {
   const panel = readFileSync(new URL('src/gestion/PanelGestion.jsx', raiz), 'utf8')
   for (const m of panel.matchAll(/\['[a-z]+', '[a-z]+', '([^']+)', '([^']*)'\]/g)) { add(m[1]); add(m[2]) }
   for (const m of panel.matchAll(/\['[a-z]+', '([^']+)'\],/g)) add(m[1])
+  // Página de entrada: listas de funciones, pasos, beneficios y datos honestos (['ícono', 'Título', 'Texto', ...]).
+  const landing = readFileSync(new URL('src/views/VistaLanding.jsx', raiz), 'utf8')
+  for (const m of landing.matchAll(/\['[a-z]+', '([^']+)', '([^']+)'(?:, '([^']+)')?/g)) { add(m[1]); add(m[2]); add(m[3]) }
+  for (const m of landing.matchAll(/\['[a-z]+', '([^']+)', \[([^\]]+)\]\]/g)) { add(m[1]); for (const x of m[2].matchAll(/'([^']+)'/g)) add(x[1]) }
+  for (const m of landing.matchAll(/\[('[A-Z][^']+'), '[a-z]+'\]/g)) add(m[1].slice(1, -1))
   // Indicadores y pasos del resumen: ['tono', 'ícono', 'Nombre', ...].
   const resumen = readFileSync(new URL('src/gestion/ResumenGestion.jsx', raiz), 'utf8')
   for (const m of resumen.matchAll(/\['[a-z]+', '[a-z]+', '([^']+)'/g)) add(m[1])

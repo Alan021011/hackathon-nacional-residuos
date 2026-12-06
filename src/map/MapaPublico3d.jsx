@@ -66,7 +66,8 @@ function elemento(clase, html = '') {
 
 const ICONO_CAMION = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>'
 
-export default function MapaPublico3d({ lugares, punto, capas, foco, camiones, rutas, modo3d, colorDe, crearPopup, crearPopupCamion }) {
+// vistaInicial: centro y zoom al abrir (la página de entrada lo abre más cerca, para que se vean los camiones).
+export default function MapaPublico3d({ lugares, punto, capas, foco, camiones, rutas, modo3d, colorDe, crearPopup, crearPopupCamion, vistaInicial }) {
   const caja = useRef(null)
   const mapa = useRef(null)
   const capa3d = useRef(null)
@@ -88,8 +89,8 @@ export default function MapaPublico3d({ lugares, punto, capas, foco, camiones, r
       const m = new Mapa({
         container: caja.current,
         style,
-        center: [-63.1821, -17.7833],
-        zoom: 12,
+        center: vistaInicial?.center ?? [-63.1821, -17.7833],
+        zoom: vistaInicial?.zoom ?? 12,
         maxZoom: 18,
         cooperativeGestures: true,
         locale: segun(TEXTOS, TEXTS_EN),

@@ -25,7 +25,7 @@ export default function ReportesVecinos({ ir }) {
       </ul>
 
       <section className="g-caja">
-        <h2>{t('Reportes recibidos')}<button type="button" onClick={() => ir('inicio')}>{t('Abrir CICLO MAPS')}</button></h2>
+        <h2>{t('Reportes recibidos')}<button type="button" onClick={() => ir('mapas')}>{t('Abrir CICLO MAPS')}</button></h2>
         {reportes.length === 0 ? (
           <p className="r-vacio">{t('Todavía no hay reportes. Los vecinos los envían desde CICLO MAPS, en la sección de su zona.')}</p>
         ) : (

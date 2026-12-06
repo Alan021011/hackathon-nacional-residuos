@@ -305,6 +305,15 @@ export default function VistaInicio({ ir }) {
     if (!punto) document.title = t('CICLO · ¿Dónde va tu basura?')
   }, [punto, idiomaActual])
 
+  // Búsqueda que llega desde la página de entrada (`#mapas?q=Equipetrol, Santa Cruz`): se busca una vez al abrir.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('q')?.trim()
+    if (!q) return
+    setConsulta(q)
+    buscar(q)
+    history.replaceState(null, '', '#mapas')
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
   const tot = panel?.totales
 
   return (

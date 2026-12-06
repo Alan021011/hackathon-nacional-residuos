@@ -13,12 +13,14 @@ import SelectorIdioma from './components/SelectorIdioma.jsx'
 import SiFalla from './components/SiFalla.jsx'
 import { t, useIdioma } from './i18n/idioma.js'
 
+// Entrada pública (landing) y CICLO MAPS (buscar tu zona).
+const VistaLanding = lazy(() => import('./views/VistaLanding.jsx'))
 const VistaInicio = lazy(() => import('./views/VistaInicio.jsx'))
 // Panel de gestión: menú lateral con rutas, contenedores, recolección, centro, reportes, escáner y datos.
 const PanelGestion = lazy(() => import('./gestion/PanelGestion.jsx'))
 
 // Pantallas públicas o del prototipo anterior que se abren a pantalla completa.
-const SUELTAS = ['inicio', 'mapa', 'detector', 'camara', 'ideas', 'recolector']
+const SUELTAS = ['inicio', 'mapas', 'mapa', 'detector', 'camara', 'ideas', 'recolector']
 
 // Enlaces de antes (QR, NFC, README): siguen funcionando y abren la sección del panel.
 const ALIAS = { rutas: 'rutas', contenedores: 'contenedores', operador: 'recoleccion', centro: 'centro', panel: 'escaner', datos: 'datos' }
@@ -29,7 +31,8 @@ const salaDeUrl = () => window.location.hash.match(/^#celular=([a-z0-9]{8,16})$/
 // Devuelve 'celular', una pantalla suelta o 'gestion/<seccion>'.
 const vistaDeUrl = () => {
   if (salaDeUrl()) return 'celular'
-  const id = window.location.hash.slice(1)
+  // `#mapas?q=Equipetrol`: la parte después de ? es para la vista, no cambia cuál se abre.
+  const id = window.location.hash.slice(1).split('?')[0]
   if (id === 'gestion') return 'gestion/resumen'
   if (id.startsWith('gestion/')) return id
   if (ALIAS[id]) return `gestion/${ALIAS[id]}`
@@ -111,7 +114,9 @@ export default function App() {
         <nav className="barra">
           <button type="button" className="marca" onClick={() => { setInicio(null); ir('inicio') }}>CICLO</button>
           <div>
-            <button type="button" aria-current={vista === 'inicio' ? 'page' : undefined} onClick={() => ir('inicio')}>{t('CICLO MAPS')}</button>
+            <button type="button" aria-current={vista === 'inicio' ? 'page' : undefined} onClick={() => ir('inicio')}>{t('Inicio')}</button>
+            <button type="button" aria-current={vista === 'mapas' ? 'page' : undefined} onClick={() => ir('mapas')}>{t('CICLO MAPS')}</button>
+            <button type="button" aria-current={vista === 'detector' ? 'page' : undefined} onClick={() => ir('detector')}>{t('Detector')}</button>
             <button type="button" onClick={() => ir('gestion')}>{t('Panel de gestión')}</button>
             {vista === 'recolector' && pendientes > 0 && <b>{pendientes}</b>}
           </div>
@@ -130,6 +135,11 @@ export default function App() {
         </p>
       )}
       {vista === 'inicio' && (
+        <Suspense fallback={<p className="vista">{t('Cargando…')}</p>}>
+          <VistaLanding ir={ir} />
+        </Suspense>
+      )}
+      {vista === 'mapas' && (
         <Suspense fallback={<p className="vista">{t('Cargando…')}</p>}>
           <VistaInicio ir={ir} />
         </Suspense>

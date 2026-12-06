@@ -99,7 +99,7 @@ export default function PanelGestion({ seccion, ir, munis, conexion, pendientes 
         </nav>
 
         <div className="g-pie">
-          <button type="button" className="g-publico" onClick={() => ir('inicio')}>
+          <button type="button" className="g-publico" onClick={() => ir('mapas')}>
             <Icono nombre="mapa" />{t('Ver CICLO MAPS')}
           </button>
           <div className="g-ajustes">
