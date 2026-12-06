@@ -89,6 +89,9 @@ Rebuild the data (needs internet): `node scripts/generar-rutas.mjs` and `node sc
 
 ## Data and limits
 
+**In the app:** the "Datos e IA" tab (`src/views/VistaDatos.jsx`, content in `src/data/transparencia.js`) explains in plain Spanish what each screen stores and for how long, which third-party services receive what, where each AI model runs and who makes the final call, what is not proven yet, and reference costs per container (estimated ranges, not quotes) with options for who pays.
+
+
 - Collectors and their prices are **fictitious samples**.
 - Recycling plants and shops are public places with approximate coordinates from open maps; hours and accepted materials must be confirmed on site.
 - Collection zones, stops, the weekly calendar and all trucks are **examples or simulation**. There is no GPS and this is not the official schedule.

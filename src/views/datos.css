@@ -1,0 +1,56 @@
+/* Página "Datos, IA y costos". Usa los tokens de inicio.css. */
+.datos-heroe { padding: clamp(28px, 6vw, 64px) clamp(18px, 5vw, 64px) 8px; display: grid; gap: 12px; background: linear-gradient(180deg, #e6f2e7 0%, var(--c-fondo) 100%); }
+.datos-heroe h1 { font-size: clamp(32px, 5vw, 52px); max-width: 18ch; }
+.datos-heroe > p:not(.antetitulo) { max-width: 60ch; font-size: 19px; }
+.datos-indice { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.datos-indice button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #fff; border: 1px solid var(--c-borde); color: var(--c-tinta); font-weight: 700; text-decoration: none; cursor: pointer; }
+.datos-indice button:hover { border-color: var(--c-primario); }
+.datos .seccion { scroll-margin-top: 70px; }
+.datos h3 { margin-top: 8px; }
+.destacado { padding: 12px 16px; border-left: 5px solid var(--c-primario); background: #e6f2e7; border-radius: 10px; font-weight: 700; max-width: 70ch; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.tabla-scroll { overflow-x: auto; border: 1px solid var(--c-borde); border-radius: var(--radio); background: #fff; }
+.tabla-datos { width: 100%; border-collapse: collapse; font-size: 16px; min-width: 720px; }
+.tabla-datos th, .tabla-datos td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--c-borde); }
+.tabla-datos thead th { background: #eef5ef; font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; }
+.tabla-datos tbody th { width: 20%; }
+.tabla-datos tbody tr:last-child > * { border-bottom: 0; }
+
+.lista-servicios { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.lista-servicios li { gap: 4px; }
+.lista-servicios small { color: var(--c-tenue); font-size: 15px; }
+
+.modulos-ia { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.modulo-ia { background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: var(--radio); padding: 18px; }
+.modulo-ia h3 { color: var(--c-acento); margin: 0 0 10px; }
+.modulo-ia dl { margin: 0; display: grid; gap: 8px; }
+.modulo-ia dt { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #cfe6d6; }
+.modulo-ia dd { margin: 0; font-size: 16px; }
+.sin-ia, .pendientes { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 75ch; }
+.pendientes li::marker { color: #b45309; }
+
+.aviso-estimado { padding: 12px 16px; border-radius: 12px; background: #fef3c7; border: 1px solid #f5d27a; max-width: 70ch; }
+.cantidad { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; }
+.cantidad input { width: 110px; min-height: 44px; border: 1px solid var(--c-borde); border-radius: 10px; padding: 0 12px; font-size: 18px; }
+.costos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; align-items: start; }
+.costo table { width: 100%; border-collapse: collapse; font-size: 16px; }
+.costo th, .costo td { text-align: left; padding: 8px 4px; border-bottom: 1px solid var(--c-borde); }
+.costo td:last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.costo thead th { font-size: 13px; text-transform: uppercase; color: var(--c-tenue); }
+.costo thead th:last-child { text-align: right; }
+.costo small { color: var(--c-tenue); }
+.costo tfoot th, .costo tfoot td { font-weight: 700; border-bottom: 0; }
+.costo tfoot tr:last-child > * { color: var(--c-primario); font-size: 18px; }
+
+/* En celular, cada fila de la tabla de datos es una tarjeta. */
+@media (max-width: 640px) {
+  .tabla-scroll { overflow: visible; border: 0; background: transparent; }
+  .tabla-datos { min-width: 0; }
+  .tabla-datos thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .tabla-datos tbody, .tabla-datos tr, .tabla-datos th, .tabla-datos td { display: block; width: auto; }
+  .tabla-datos tr { background: #fff; border: 1px solid var(--c-borde); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+  .tabla-datos tbody th, .tabla-datos td { padding: 4px 0; border: 0; }
+  .tabla-datos tbody th { font-size: 18px; width: auto; }
+  .tabla-datos td::before { content: attr(data-titulo); display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--c-tenue); }
+}

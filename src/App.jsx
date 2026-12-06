@@ -13,6 +13,7 @@ import { RECOLECTORES } from './data/recolectores.js'
 const VistaPanel = lazy(() => import('./views/VistaPanel.jsx'))
 // El tablero trae su propio motor de mapas: se carga solo al abrirlo.
 const VistaInicio = lazy(() => import('./views/VistaInicio.jsx'))
+const VistaDatos = lazy(() => import('./views/VistaDatos.jsx'))
 const VistaContenedores = lazy(() => import('./views/VistaContenedores.jsx'))
 const VistaOperador = lazy(() => import('./views/VistaOperador.jsx'))
 const VistaCentro = lazy(() => import('./views/VistaCentro.jsx'))
@@ -26,6 +27,7 @@ const VISTAS = [
   ['detector', 'Detector'],
   ['camara', 'Cámara'],
   ['panel', 'En vivo'],
+  ['datos', 'Datos e IA'],
   ['ideas', 'Ideas'],
   ['recolector', 'Recolector'],
 ]
@@ -162,6 +164,11 @@ export default function App() {
       {vista === 'panel' && (
         <Suspense fallback={<p className="vista">Cargando panel…</p>}>
           <VistaPanel />
+        </Suspense>
+      )}
+      {vista === 'datos' && (
+        <Suspense fallback={<p className="vista">Cargando…</p>}>
+          <VistaDatos />
         </Suspense>
       )}
       {vista === 'ideas' && <VistaIdeas />}

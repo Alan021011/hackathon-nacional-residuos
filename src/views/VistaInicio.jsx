@@ -577,6 +577,7 @@ export default function VistaInicio({ ir }) {
           Fuentes: OpenStreetMap (ODbL), EMACRUZ (puntos limpios y programa de orgánicos), Gobierno Autónomo Municipal de Santa Cruz
           (frecuencias del 9 de julio de 2026) y la red CICLO. Las direcciones se buscan con Nominatim. Tu ubicación no se guarda.
         </p>
+        <button type="button" className="boton-secundario" onClick={() => ir('datos')}>Qué datos guardamos, cómo usamos la IA y cuánto cuesta</button>
       </section>
     </main>
   )
