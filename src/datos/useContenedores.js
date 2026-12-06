@@ -38,9 +38,14 @@ export function useContenedores() {
     [enviar],
   )
   const recoger = useCallback(
-    (contenedor) => enviar(`/api/contenedores/${contenedor}/recojos`, { id: nuevoId('rec') }),
+    (contenedor, { kg = null, revision = null } = {}) =>
+      enviar(`/api/contenedores/${contenedor}/recojos`, { id: nuevoId('rec'), kg, revision }),
+    [enviar],
+  )
+  const entregar = useCallback(
+    ({ kgRecibido, kgRechazado }) => enviar('/api/entregas', { id: nuevoId('ent'), kgRecibido, kgRechazado }),
     [enviar],
   )
 
-  return { panel, error, depositar, recoger }
+  return { panel, error, depositar, recoger, entregar }
 }

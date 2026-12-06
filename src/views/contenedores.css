@@ -80,3 +80,18 @@
 .nfc-enlace { font-family: ui-monospace, monospace; font-size: 12px; word-break: break-all; background: rgba(12, 42, 27, 0.06); padding: 2px 6px; border-radius: 6px; }
 .nota-simulacion { background: #fff6d6; border: 1px solid #e0c35a; color: #5a4300; border-radius: 12px; padding: 8px 12px; font-size: 14px; }
 .panel-ciclo h3, .panel-ciclo .vacio { color: #fff; }
+.panel-ciclo h3.oscuro { color: var(--ink); margin-top: 0; }
+.aviso-ok { background: #e3f7e8; border: 1px solid #12a150; color: #07321f; border-radius: 12px; padding: 8px 12px; font-weight: 600; }
+.parada-icono { display: grid !important; place-items: center; border-radius: 50%; background: #07321f; color: #fff; font-weight: 700; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+.parada-centro { background: #b8f23c; color: #07321f; }
+.recojo { display: grid; gap: 10px; margin-top: 10px; }
+.recojo-revision { display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: start; }
+.recojo-revision img { width: 120px; height: 120px; object-fit: cover; border-radius: 12px; }
+.recojo-revision p { margin: 0 0 4px; }
+.recojo-pregunta { font-weight: 700; margin-top: 8px !important; }
+.recojo-kg, .entrega label { display: grid; gap: 4px; font-weight: 600; }
+.recojo-kg input, .entrega input { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 16px; max-width: 180px; }
+.entrega { display: grid; gap: 10px; margin-top: 12px; }
+.entrega .subir { border: 0; justify-self: start; }
+.revision-ia { margin-top: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; }
+.revision-ia h3 { color: var(--ink) !important; margin-top: 0; }

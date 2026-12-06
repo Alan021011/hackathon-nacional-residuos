@@ -41,7 +41,8 @@ phone (React PWA) ──► local queue (localStorage) ──► REST API (Expre
 | `GET /api/eventos` | Live updates (SSE) |
 | `GET /api/contenedores` | Bins with weight, fill level, state, pickup alerts and totals |
 | `POST /api/contenedores/:id/depositos` | One deposit into a bin (idempotent by id); opens a pickup alert when the bin crosses its threshold |
-| `POST /api/contenedores/:id/recojos` | Operator emptied the bin: records the kg taken and closes the alert |
+| `POST /api/contenedores/:id/recojos` | Operator emptied the bin: weighed kg, photo review (AI, rule, human) and closes the alert |
+| `POST /api/entregas` | Compost centre weighs the truck load: accepted and rejected kg |
 
 ## What the prototype does
 
@@ -53,6 +54,8 @@ phone (React PWA) ──► local queue (localStorage) ──► REST API (Expre
 
 6. **Smart bins (simulated sensor)**: a phone lies under a small organic-waste bin with its screen up and lights it green, yellow or red by fill level (`/contenedor/REST-001`). An NFC tag stuck on the bin opens `/d/REST-001`: each tap records one deposit of a fixed weight. **The NFC tap stands in for the load cell we do not have yet.** At 80% the server opens one pickup alert (no duplicates while it stays full), the **Contenedores** dashboard updates live (map, alerts, kg) and "Marcar recogido" records the kg taken and resets the bin. Bins and places are examples.
 
+7. **Pickup route → operator → compost centre**: the **Operador** view groups the bins waiting for pickup into one route from the centre and back (nearest neighbour + 2-opt; straight-line distance × 1.3 as a street estimate) and compares it with one round trip per bin. At each stop the operator takes a photo: AI and a colour rule both say whether the organic bin is contaminated, the operator confirms, and types the kg weighed. The **Centro** view records accepted and rejected kg. The dashboard keeps deposited, collected, received and rejected kg apart; nothing is counted as "recovered" until composting is documented.
+
    NFC demo: write the URL shown on each bin card (for example `http://<laptop-ip>:3001/d/REST-001`) to an NTAG213/215 tag with any NFC writer app. The phone must reach the laptop (same Wi-Fi).
 
 Rebuild the data (needs internet): `node scripts/generar-rutas.mjs` and `node scripts/generar-lugares.mjs`.
@@ -63,6 +66,7 @@ Rebuild the data (needs internet): `node scripts/generar-rutas.mjs` and `node sc
 |---|---|---|
 | Material detector | Yes: CLIP (`Xenova/clip-vit-base-patch32`, quantized), zero-shot, in the browser | Recognises materials from a photo without a server or API key. The photo never leaves the device. The model (about 154 MB) is downloaded on first use. |
 | Colour baseline | No | Decides the same test photos by average colour. It is the comparison point. |
+| Contamination check on pickup photos | Yes: same CLIP model with "clean organic" vs "mixed with plastic" prompts, on the phone. Below 60% confidence it says "unsure". A person always confirms. | Compared on the same photos with a no-AI colour rule (share of white, blue and pink "plastic" pixels). The live tally (AI vs rule vs human) is shown on the dashboard; it is not yet the labelled evaluation. |
 | Route ordering | No: nearest neighbour + 2-opt | A classic algorithm solves a few stops reliably and can be explained. |
 | Map, price ranking, requests, guides | No | Deterministic data; AI would add errors without benefit. |
 

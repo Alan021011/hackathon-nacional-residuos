@@ -62,6 +62,12 @@ export default function VistaContenedores() {
   const base = direccionParaNfc(panel.direcciones)
   const enContenedores = contenedores.reduce((s, c) => s + c.peso, 0)
   const listos = contenedores.filter((c) => c.alerta).length
+  // Fotos revisadas: lo que confirmó la persona es la referencia para contar aciertos de la IA y de la regla.
+  const revisadas = (panel.recojos ?? []).filter((r) => r.revision)
+  const aciertosIa = revisadas.filter((r) => r.revision.ia?.sugerida === r.revision.confirmada).length
+  const dudosasIa = revisadas.filter((r) => r.revision.ia?.sugerida === 'dudoso').length
+  const aciertosRegla = revisadas.filter((r) => r.revision.regla === r.revision.confirmada).length
+  const contaminadas = revisadas.filter((r) => r.revision.confirmada === 'contaminado').length
 
   return (
     <main className="vista panel-ciclo">
@@ -78,11 +84,25 @@ export default function VistaContenedores() {
         <div><b>{kg(enContenedores)}</b><span>en los contenedores ahora</span></div>
         <div><b>{kg(totales.depositadoKg)}</b><span>depositados ({totales.depositos} depósitos)</span></div>
         <div><b>{kg(totales.recogidoKg)}</b><span>recogidos ({totales.recojos} recojos)</span></div>
+        <div><b>{kg(totales.recibidoKg)}</b><span>recibidos en el centro para compost</span></div>
+        <div><b>{kg(totales.rechazadoKg)}</b><span>rechazados en el centro</span></div>
       </div>
 
       <div className="panel-cuerpo">
         <div>
           <MapaContenedores contenedores={contenedores} />
+          <section className="revision-ia">
+            <h3>Fotos revisadas al recoger</h3>
+            {revisadas.length === 0 ? (
+              <p>Todavía no hay fotos. El operador saca una en cada recojo.</p>
+            ) : (
+              <p>
+                {revisadas.length} {revisadas.length === 1 ? 'foto' : 'fotos'} · {contaminadas} con contaminación según el operador. La IA coincidió en{' '}
+                <b>{aciertosIa} de {revisadas.length}</b> ({dudosasIa} dudosas); la regla sin IA, en{' '}
+                <b>{aciertosRegla} de {revisadas.length}</b>. Es el conteo de esta demo, no la evaluación con fotos etiquetadas.
+              </p>
+            )}
+          </section>
           <h3>Alertas de recojo</h3>
           {alertas.length === 0 ? (
             <p className="vacio">Ningún contenedor llegó todavía a su umbral.</p>
