@@ -17,6 +17,13 @@ npm.cmd run build | Out-Null
 if ($LASTEXITCODE) { Falla 'La compilacion fallo. Corre "npm run build" para ver el error.' }
 
 try {
+  # Servidor principal de CICLO (contenedores, rutas, eventos en vivo): el panel le pasa los pedidos de datos.
+  if (-not (Get-NetTCPConnection -LocalPort 3001 -State Listen -ErrorAction SilentlyContinue)) {
+    Write-Host 'Encendiendo el servidor de CICLO (puerto 3001)...'
+    $procesos += Start-Process node -ArgumentList '--disable-warning=ExperimentalWarning', 'server/index.js' -WindowStyle Hidden -PassThru
+    Start-Sleep 3
+  }
+
   $env:PANEL_PORT = "$Puerto"
   $ocupado = Get-NetTCPConnection -LocalPort $Puerto -State Listen -ErrorAction SilentlyContinue
   if ($ocupado) {
