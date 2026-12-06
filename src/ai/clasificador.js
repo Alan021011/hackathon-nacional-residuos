@@ -8,7 +8,7 @@ const PROMPTS = CLASES.flatMap((c) => c.prompts.map((texto) => ({ texto, clase: 
 let carga = null
 
 // El modelo se descarga una sola vez y queda en la caché del navegador.
-function cargar(alAvanzar) {
+export function cargarModelo(alAvanzar) {
   if (!carga) {
     carga = import('@huggingface/transformers')
       .then(({ pipeline }) =>
@@ -29,7 +29,7 @@ function cargar(alAvanzar) {
 
 // La foto se procesa en el dispositivo: no se envía a ningún servidor.
 export async function clasificar(url, alAvanzar) {
-  const modelo = await cargar(alAvanzar)
+  const modelo = await cargarModelo(alAvanzar)
   const salida = await modelo(
     url,
     PROMPTS.map((p) => p.texto),
