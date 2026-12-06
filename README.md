@@ -20,6 +20,8 @@ npm test         # API and sync tests
 
 **Phone as camera, laptop as screen:** `npm run panel` (port 5444, this computer only), open an https tunnel to that port (for example `cloudflared tunnel --url http://127.0.0.1:5444`) and open `http://localhost:5444/#panel`. Scan the QR code with the phone. The phone sends real-time video straight to the laptop (WebRTC, with Cloudflare's STUN server only to find the route); if the two devices cannot connect directly, it falls back to sending still frames through the server. For direct video, the simplest setup is to connect the laptop to the phone's hotspot.
 
+**One command (Windows):** `npm run escaner` builds the web, starts the panel, opens the Cloudflare tunnel (retrying if Cloudflare refuses) and opens `#panel`; Ctrl+C stops everything. `npm run escaner -- -SinTunel` runs it on this computer only. Requirements and troubleshooting, in Spanish for the team: [ESCANER.md](ESCANER.md).
+
 ## Architecture
 
 ```
