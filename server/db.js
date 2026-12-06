@@ -166,6 +166,14 @@ export function abrirBase(ruta = ':memory:') {
   }
 
   return {
+    // Deja la demo de CICLO en cero: contenedores vacíos, sin depósitos, alertas, recojos, entregas ni reportes.
+    // No toca las solicitudes, puntos ni revisiones del resto de la app.
+    reiniciarDemo() {
+      return enTransaccion(() => {
+        for (const t of ['recojos', 'entregas', 'alertas', 'depositos', 'reportes']) db.exec(`DELETE FROM ${t}`)
+        db.exec('UPDATE contenedores SET peso = 0, actualizado = NULL')
+      })
+    },
     sembrarContenedores(lista) {
       for (const c of lista) sql.sembrarContenedor.run(c.id, JSON.stringify(c))
     },

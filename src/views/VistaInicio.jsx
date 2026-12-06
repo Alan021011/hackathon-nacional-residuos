@@ -173,6 +173,7 @@ export default function VistaInicio({ ir }) {
       const r = JSON.parse(e.data)
       setReportes((antes) => (antes.some((x) => x.id === r.id) ? antes : [r, ...antes]))
     })
+    fuente.addEventListener('reinicio', () => setReportes([]))
     return () => fuente.close()
   }, [])
 

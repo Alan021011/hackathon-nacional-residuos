@@ -101,3 +101,18 @@ test('el centro recibe toda la carga pendiente una sola vez', async () => {
   assert.equal((await post('/entregas', { id: 'e1', kgRecibido: 15, kgRechazado: 2.4 })).status, 200) // reintento
   assert.equal((await post('/entregas', { id: 'e2', kgRecibido: 5, kgRechazado: 0 })).status, 409) // nada que entregar
 })
+
+test('reiniciar la demo deja los contenedores vacíos y borra depósitos, recojos, entregas y reportes', async () => {
+  await post('/contenedores/REST-002/depositos', { id: 'reinicio-dep-1', fuente: 'nfc-simulado' })
+  await post('/reportes', { id: 'reinicio-rep-1', tipo: 'basural', lat: -17.78, lng: -63.18 })
+  const r = await post('/demo/reiniciar', {})
+  assert.equal(r.status, 200)
+  const panel = await (await fetch(`${base}/contenedores`)).json()
+  assert.ok(panel.contenedores.every((c) => c.nivel === 0 && !c.alerta))
+  assert.deepEqual([panel.totales.depositos, panel.totales.recojos, panel.totales.entregas], [0, 0, 0])
+  assert.equal(panel.alertas.length, 0)
+  const { reportes } = await (await fetch(`${base}/reportes`)).json()
+  assert.equal(reportes.length, 0)
+  // Se puede volver a usar enseguida.
+  assert.equal((await post('/contenedores/REST-002/depositos', { id: 'reinicio-dep-1', fuente: 'nfc-simulado' })).status, 201)
+})

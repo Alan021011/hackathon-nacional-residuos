@@ -48,6 +48,7 @@ phone (React PWA) ──► local queue (localStorage) ──► REST API (Expre
 | `POST /api/contenedores/:id/depositos` | One deposit into a bin (idempotent by id); opens a pickup alert when the bin crosses its threshold |
 | `POST /api/contenedores/:id/recojos` | Operator emptied the bin: weighed kg, photo review (AI, rule, human) and closes the alert |
 | `POST /api/entregas` | Compost centre weighs the truck load: accepted and rejected kg |
+| `POST /api/demo/reiniciar` | Resets the CICLO demo: empty bins, no deposits, alerts, pickups, deliveries or neighbour reports ("Reset the demo" button on the Containers dashboard, asks for confirmation) |
 
 ## What the prototype does
 

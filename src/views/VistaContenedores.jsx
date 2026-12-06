@@ -51,7 +51,8 @@ function MapaContenedores({ contenedores }) {
 }
 
 export default function VistaContenedores() {
-  const { panel, error, depositar, recoger } = useContenedores()
+  const { panel, error, depositar, recoger, reiniciar } = useContenedores()
+  const [reiniciado, setReiniciado] = useState(false)
   const [fallo, setFallo] = useState('')
   const accion = (p) => p.then(() => setFallo('')).catch((e) => setFallo(e.message))
 
@@ -149,6 +150,21 @@ export default function VistaContenedores() {
           })}
         </div>
       </div>
+      <section className="reinicio-demo" aria-labelledby="titulo-reinicio">
+        <h3 id="titulo-reinicio">Preparar la demo</h3>
+        <p>Vacía los contenedores y borra depósitos, alertas, recojos, entregas y reportes de vecinos. Úsalo antes de presentar.</p>
+        <button
+          type="button"
+          className="boton-reinicio"
+          onClick={() => {
+            if (!window.confirm('¿Reiniciar la demo? Se borran todos los depósitos, recojos, entregas y reportes. No se puede deshacer.')) return
+            accion(reiniciar().then(() => setReiniciado(true)))
+          }}
+        >
+          Reiniciar la demo
+        </button>
+        {reiniciado && <p role="status">Listo: la demo quedó en cero.</p>}
+      </section>
     </main>
   )
 }

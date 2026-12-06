@@ -126,6 +126,14 @@ export function crearApp(db, { estaticos, direcciones = [], red = {} } = {}) {
     res.status(r.nuevo ? 201 : 200).json(r)
   })
 
+  // Reinicio de la demo (antes de presentar). La pantalla pide confirmación.
+  app.post('/api/demo/reiniciar', (req, res) => {
+    db.reiniciarDemo()
+    eventos.emitir('contenedores', panel())
+    eventos.emitir('reinicio', {})
+    res.json({ ok: true })
+  })
+
   // CICLO MAPS: de lo que escribe la persona (enlace de Google Maps, coordenadas o dirección) a un punto del mapa.
   app.get('/api/mapas/ubicar', async (req, res) => {
     const q = String(req.query.q ?? '').trim()

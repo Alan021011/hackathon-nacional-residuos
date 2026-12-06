@@ -95,3 +95,9 @@
 .entrega .subir { border: 0; justify-self: start; }
 .revision-ia { margin-top: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; }
 .revision-ia h3 { color: var(--ink) !important; margin-top: 0; }
+.reinicio-demo { margin-top: 24px; border: 1px dashed rgba(255, 255, 255, 0.35); border-radius: 16px; padding: 14px 16px; }
+.reinicio-demo h3 { margin: 0 0 4px; color: #fff; }
+.reinicio-demo p { margin: 0 0 10px; color: #fff; }
+.boton-reinicio { min-height: 44px; padding: 8px 18px; border-radius: 999px; border: 2px solid #ffb4ab; background: transparent; color: #fff; font-weight: 700; cursor: pointer; }
+.boton-reinicio:hover { background: rgba(255, 180, 171, 0.15); }
+.boton-reinicio:focus-visible { outline: 3px solid #b8f23c; outline-offset: 2px; }

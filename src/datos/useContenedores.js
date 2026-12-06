@@ -47,5 +47,7 @@ export function useContenedores() {
     [enviar],
   )
 
-  return { panel, error, depositar, recoger, entregar }
+  const reiniciar = useCallback(() => enviar('/api/demo/reiniciar', {}), [enviar])
+
+  return { panel, error, depositar, recoger, entregar, reiniciar }
 }
