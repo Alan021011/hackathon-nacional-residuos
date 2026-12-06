@@ -3,6 +3,7 @@ import { CENTRO_DEMO } from './contenedores.js'
 import { buscarDireccion, coordenadasDeTexto, esEnlaceDeMaps, lugaresCerca, resolverEnlace } from './mapas.js'
 import { existsSync } from 'node:fs'
 import { crearRele } from './camara.js'
+import { rutaEnlace } from './enlace.js'
 import { validarDeposito, validarEntrega, validarReporte, validarPunto, validarRecojo, validarRespuesta, validarRevision, validarSolicitud } from './validar.js'
 
 // Canal de eventos (Server-Sent Events): avisa a todos los celulares conectados cuando algo cambia.
@@ -40,6 +41,8 @@ export function crearApp(db, { estaticos, direcciones = [], red = {} } = {}) {
   const invalido = (res, errores) => res.status(400).json({ error: 'Datos inválidos.', errores })
 
   app.get('/api/salud', (req, res) => res.json({ ok: true }))
+  // Enlace https del túnel para el QR de la pestaña En vivo (también funciona con la app completa, no solo con el panel).
+  app.get('/api/enlace', rutaEnlace)
   app.get('/api/eventos', (req, res) => eventos.conectar(req, res))
 
   app.get('/api/estado', (req, res) => {

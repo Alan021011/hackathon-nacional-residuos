@@ -116,3 +116,14 @@ test('reiniciar la demo deja los contenedores vacíos y borra depósitos, recojo
   // Se puede volver a usar enseguida.
   assert.equal((await post('/contenedores/REST-002/depositos', { id: 'reinicio-dep-1', fuente: 'nfc-simulado' })).status, 201)
 })
+
+test('la app completa también da el enlace público para el QR de En vivo', async () => {
+  process.env.URL_PUBLICA = 'https://ejemplo.trycloudflare.com'
+  try {
+    const r = await fetch(`${base}/enlace`)
+    assert.equal(r.status, 200)
+    assert.deepEqual(await r.json(), { url: 'https://ejemplo.trycloudflare.com' })
+  } finally {
+    delete process.env.URL_PUBLICA
+  }
+})

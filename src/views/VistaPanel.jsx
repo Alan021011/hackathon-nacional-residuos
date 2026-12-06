@@ -87,7 +87,7 @@ export default function VistaPanel() {
         // Sin servidor del panel: se usa la dirección actual si no es local.
       }
       if (!vigente) return
-      if (!base) return setError('No encontré el enlace público. Enciende el túnel y recarga esta página.')
+      if (!base) return setError('No hay enlace público para el celular (la cámara solo funciona en https). En la compu corre "npm run escaner" o enciende el túnel, y recarga esta página.')
       const completo = `${base}/#celular=${sala}`
       setEnlace(completo)
       setQr(await QRCode.toDataURL(completo, { width: 440, margin: 1 }))
