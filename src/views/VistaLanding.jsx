@@ -119,7 +119,6 @@ export default function VistaLanding({ ir }) {
           </form>
           <div className="l-acciones">
             <button type="button" className="l-boton-claro" onClick={() => ir('detector')}><Icono nombre="camara" />{t('Detectar un residuo')}</button>
-            <button type="button" className="l-boton-borde" onClick={() => ir('gestion')}><Icono nombre="panel" />{t('Panel de gestión')}</button>
           </div>
         </div>
 
@@ -177,7 +176,7 @@ export default function VistaLanding({ ir }) {
               <div><dt>{t('Kg recibidos para compost')}</dt><dd>{num(panel.totales.recibidoKg)}</dd></div>
             </dl>
           )}
-          <button type="button" className="l-boton-oscuro" onClick={() => ir('gestion')}>{t('Ver el panel en vivo')}</button>
+          <button type="button" className="l-boton-oscuro" onClick={() => ir('mapas')}>{t('Abrir CICLO MAPS')}</button>
         </div>
         <ul className="l-botes" aria-label={t('Contenedores en vivo')}>
           {!panel && <li className="l-cargando">{t('Cargando contenedores…')}</li>}
@@ -238,7 +237,6 @@ export default function VistaLanding({ ir }) {
             </li>
           ))}
         </ul>
-        <button type="button" className="l-enlace" onClick={() => ir('gestion/datos')}>{t('Qué datos guardamos, cómo usamos la IA y cuánto cuesta')} →</button>
       </section>
 
       <section className="l-final">

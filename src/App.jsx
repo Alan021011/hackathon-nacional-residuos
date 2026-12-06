@@ -117,7 +117,6 @@ export default function App() {
             <button type="button" aria-current={vista === 'inicio' ? 'page' : undefined} onClick={() => ir('inicio')}>{t('Inicio')}</button>
             <button type="button" aria-current={vista === 'mapas' ? 'page' : undefined} onClick={() => ir('mapas')}>{t('CICLO MAPS')}</button>
             <button type="button" aria-current={vista === 'detector' ? 'page' : undefined} onClick={() => ir('detector')}>{t('Detector')}</button>
-            <button type="button" onClick={() => ir('gestion')}>{t('Panel de gestión')}</button>
             {vista === 'recolector' && pendientes > 0 && <b>{pendientes}</b>}
           </div>
           <SelectorIdioma />
