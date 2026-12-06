@@ -1,5 +1,6 @@
 import express from 'express'
 import { existsSync } from 'node:fs'
+import { crearRele } from './camara.js'
 import { validarPunto, validarRespuesta, validarRevision, validarSolicitud } from './validar.js'
 
 // Canal de eventos (Server-Sent Events): avisa a todos los celulares conectados cuando algo cambia.
@@ -31,6 +32,7 @@ function crearEventos() {
 export function crearApp(db, { estaticos } = {}) {
   const app = express()
   const eventos = crearEventos()
+  app.use(crearRele())
   app.use(express.json({ limit: '20kb' }))
 
   const invalido = (res, errores) => res.status(400).json({ error: 'Datos inválidos.', errores })

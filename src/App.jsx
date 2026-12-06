@@ -3,6 +3,8 @@ import L from 'leaflet'
 import VistaMapa from './views/VistaMapa.jsx'
 import VistaDetector from './views/VistaDetector.jsx'
 import VistaIdeas from './views/VistaIdeas.jsx'
+import VistaCamara from './views/VistaCamara.jsx'
+import VistaCelular from './views/VistaCelular.jsx'
 import VistaRecolector from './views/VistaRecolector.jsx'
 import { useSincronizado } from './datos/useSincronizado.js'
 import EstadoConexion from './components/EstadoConexion.jsx'
@@ -10,16 +12,23 @@ import { RECOLECTORES } from './data/recolectores.js'
 
 // El tablero trae su propio motor de mapas: se carga solo al abrirlo.
 const VistaRutas = lazy(() => import('./views/VistaRutas.jsx'))
+const VistaPanel = lazy(() => import('./views/VistaPanel.jsx'))
 
 const VISTAS = [
   ['mapa', 'Mapa'],
   ['rutas', 'Rutas'],
   ['detector', 'Detector'],
+  ['camara', 'Cámara'],
+  ['panel', 'En vivo'],
   ['ideas', 'Ideas'],
   ['recolector', 'Recolector'],
 ]
 
+// El celular entra con `#celular=CODIGO` desde el QR del panel.
+const salaDeUrl = () => window.location.hash.match(/^#celular=([a-z0-9]{8,16})$/)?.[1]
+
 const vistaDeUrl = () => {
+  if (salaDeUrl()) return 'celular'
   const id = window.location.hash.slice(1)
   return VISTAS.some(([v]) => v === id) ? id : 'mapa'
 }
@@ -92,9 +101,11 @@ export default function App() {
 
   return (
     <div className="pagina">
-      {vista !== 'rutas' && (
+      {vista !== 'rutas' && vista !== 'celular' && (
         <nav className="barra">
-          <button type="button" className="marca" onClick={() => { setInicio(null); ir('mapa') }}>Cachivache</button>
+          <button type="button" className="marca" onClick={() => { setInicio(null); ir('mapa') }}>
+            <img className="logo" src="/logo.png" alt="" />Cachivache
+          </button>
           <div>
             {VISTAS.map(([id, nombre]) => (
               <button key={id} type="button" aria-current={vista === id ? 'page' : undefined} onClick={() => ir(id)}>
@@ -129,6 +140,13 @@ export default function App() {
           verEnMapa={verEnMapa}
           ir={ir}
         />
+      )}
+      {vista === 'camara' && <VistaCamara />}
+      {vista === 'celular' && <VistaCelular sala={salaDeUrl()} />}
+      {vista === 'panel' && (
+        <Suspense fallback={<p className="vista">Cargando panel…</p>}>
+          <VistaPanel />
+        </Suspense>
       )}
       {vista === 'ideas' && <VistaIdeas />}
       {vista === 'recolector' && (

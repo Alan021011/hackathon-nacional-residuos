@@ -735,3 +735,55 @@ html, body, #root, .pagina { background: var(--bosque); }
 .conexion-solo-local i { background: #9aa89f; }
 .aviso-global { margin: 0; padding: 8px 16px; background: #fff4e5; display: flex; gap: 12px; align-items: center; }
 .aviso-global button { border: 1px solid var(--warn); background: transparent; border-radius: 999px; padding: 2px 10px; cursor: pointer; }
+
+/* Cámara de control */
+.visor { display: block; width: 100%; max-height: 60vh; border-radius: 12px; background: #000; }
+.controles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.controles .publicar { margin: 0; }
+.veredicto { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; font-weight: 700; background: #dcfce7; }
+.veredicto-peligro { background: #b91c1c; color: #fff; }
+.veredicto-contaminado { background: #c2410c; color: #fff; }
+.veredicto-revisar, .veredicto-vacio { background: #fef3c7; }
+.aviso-lote strong { display: block; font-size: 21px; line-height: 1.25; }
+.vista-camara .aviso-lote { font-size: 17px; }
+.lienzo { position: relative; overflow: hidden; border-radius: 12px; }
+.lienzo img { display: block; width: 100%; }
+.recuadro { position: absolute; border: 3px solid var(--tono); }
+.recuadro span { position: absolute; left: -3px; top: -3px; padding: 1px 6px; background: var(--tono); color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.es-permitido { --tono: #0e8f4b; }
+.es-no-permitido { --tono: #c2410c; }
+.es-peligroso { --tono: #b91c1c; }
+.es-dudoso { --tono: #a16207; }
+.recuadro.es-dudoso { border-style: dashed; }
+.compradores .sello { padding: 1px 8px; border-radius: 999px; background: var(--tono); color: #fff; font-size: 12px; font-style: normal; }
+.vista-camara select { border: 1px solid rgba(12, 42, 27, 0.25); background: #fff; border-radius: 10px; padding: 5px 8px; font-size: 13px; }
+.aviso-camara { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+
+/* Panel en vivo */
+.vista.vista-panel { max-width: 1040px; padding-top: 8px; padding-bottom: 16px; }
+.vista-panel .capas button[aria-pressed="false"] { color: var(--ink); }
+.panel-rejilla { display: grid; grid-template-columns: 200px 1fr; gap: 12px; align-items: start; }
+.panel-cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.vista .panel-cabecera h2 { margin: 0; font-size: 24px; color: #fff; }
+.panel-cabecera .capas { margin: 0; }
+.panel-rejilla .tarjeta { margin-top: 10px; padding: 10px 12px; }
+.panel-estado { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.panel-estado .publicar { margin: 0; padding: 6px 14px; }
+.vista-panel .veredicto { margin: 8px 0; padding: 7px 10px; font-size: 14px; }
+.vista-panel .aviso-camara { display: block; margin-top: 6px; font-size: 12px; }
+.enlace-celular h3 { margin: 0 0 6px; font-size: 15px; }
+.enlace-celular .secundario { margin-top: 6px; font-size: 13px; }
+/* El video entra entero en la pantalla, también si el celular está en vertical. */
+.vista-panel .lienzo { --alto: clamp(220px, calc(100vh - 330px), 460px); width: min(100%, calc(var(--alto) * var(--proporcion, 0.5625))); margin: 0 auto; }
+.vista-panel .lienzo video, .vista-panel .lienzo canvas, .vista-panel .lienzo img { display: block; width: 100%; height: auto; }
+.vista-panel .lienzo video[hidden], .vista-panel .lienzo canvas[hidden] { display: none; }
+.enlace-celular .qr { display: block; width: 100%; }
+.enlace-celular a { color: var(--ink); font-size: 12px; overflow-wrap: anywhere; }
+.estado-vivo { margin: 0 0 8px; font-weight: 700; }
+@media (max-width: 760px) { .panel-rejilla { grid-template-columns: 1fr; } }
+
+/* Logo */
+.logo { width: 44px; height: 44px; padding: 3px; border-radius: 12px; background: #d6f5e0; }
+.barra .marca { display: inline-flex; align-items: center; gap: 8px; }
+.logo-grande { display: block; width: 88px; height: 88px; padding: 6px; border-radius: 20px; }
+.enlace-celular .logo-grande { margin: 0 auto; }

@@ -18,6 +18,8 @@ npm test         # API and sync tests
 
 **Live demo on several phones:** `npm run build` and then `npm start`. One process serves the web and the API on port 3001 and prints the laptop's local-network address (for example `http://192.168.1.20:3001`). Phones on the same Wi-Fi open that address.
 
+**Phone as camera, laptop as screen:** `npm run panel` (port 5444, this computer only), open an https tunnel to that port (for example `cloudflared tunnel --url http://127.0.0.1:5444`) and open `http://localhost:5444/#panel`. Scan the QR code with the phone. The phone sends real-time video straight to the laptop (WebRTC, with Cloudflare's STUN server only to find the route); if the two devices cannot connect directly, it falls back to sending still frames through the server. For direct video, the simplest setup is to connect the laptop to the phone's hotspot.
+
 ## Architecture
 
 ```
@@ -55,6 +57,8 @@ Rebuild the data (needs internet): `node scripts/generar-rutas.mjs` and `node sc
 | Module | AI? | Why |
 |---|---|---|
 | Material detector | Yes: CLIP (`Xenova/clip-vit-base-patch32`, quantized), zero-shot, in the browser | Recognises materials from a photo without a server or API key. The photo never leaves the device. The model (about 154 MB) is downloaded on first use. |
+| Control camera | Yes: OWL-ViT (`Xenova/owlvit-base-patch32`, quantized), zero-shot object detection, in a browser worker | Boxes each object in a camera frame or photo. Fixed rules (`src/lib/reglasLote.js`), not the model, decide what each lot type accepts and what is hazardous. A person can correct or remove every box. Accuracy not measured yet. The model (about 150 MB) is downloaded on first use and patched in the browser (`src/ai/parcheOwlvit.js`) because ONNX Runtime Web lacks one double-precision step. Needs localhost or https. |
+| Live panel | Yes: D-FINE nano (`onnx-community/dfine_n_coco-ONNX`, 15 MB) on the laptop browser; OWL-ViT on demand | The phone is only the camera: it sends frames through the server to the laptop (`#panel`), kept in memory only. The fast model knows few COCO classes (no cardboard, bags, cans or batteries). Accuracy not measured yet. |
 | Colour baseline | No | Decides the same test photos by average colour. It is the comparison point. |
 | Route ordering | No: nearest neighbour + 2-opt | A classic algorithm solves a few stops reliably and can be explained. |
 | Map, price ranking, requests, guides | No | Deterministic data; AI would add errors without benefit. |
@@ -81,5 +85,5 @@ Rebuild the data (needs internet): `node scripts/generar-rutas.mjs` and `node sc
 
 ## AI usage declaration
 
-- **AI coding tools used:** Claude Code (detector, views, pickup flow, route dashboard and README sections). _Team: add any other tool and review this list._
+- **AI coding tools used:** Claude Code (detector, control camera, views, pickup flow, route dashboard and README sections). _Team: add any other tool and review this list._
 - **Designed by the team:** _to be completed (concept, screen sketch, ...)._
