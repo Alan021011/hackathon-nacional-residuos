@@ -154,7 +154,7 @@ export default function VistaOperador() {
         <div><b>{kmTexto(ruta.km)}</b><span>{t('ruta agrupada')}</span></div>
         <div><b>{kmTexto(ruta.kmUnoPorUno)}</b><span>{t('un viaje por contenedor')}{ruta.paradas.length > 1 ? ` (${t('−{n}% agrupando', { n: ahorro })})` : ''}</span></div>
         <div><b>{kg(ruta.kgEstimados)}</b><span>{t('a recoger (estimado)')}</span></div>
-        <div><b>{kg(panel.carga.kg)}</b><span>{t('en el camión ({n} recojos)', { n: panel.carga.n })}</span></div>
+        <div><b>{kg(panel.carga.kg)}</b><span>{t(panel.carga.n === 1 ? 'en el camión ({n} recojo)' : 'en el camión ({n} recojos)', { n: panel.carga.n })}</span></div>
       </div>
 
       <div className="panel-cuerpo">

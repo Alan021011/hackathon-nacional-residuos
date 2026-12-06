@@ -84,8 +84,8 @@ export default function VistaContenedores() {
         <div><b>{contenedores.length}</b><span>{t('contenedores')}</span></div>
         <div><b>{listos}</b><span>{t('esperan recojo')}</span></div>
         <div><b>{kg(enContenedores)}</b><span>{t('en los contenedores ahora')}</span></div>
-        <div><b>{kg(totales.depositadoKg)}</b><span>{t('depositados ({n} depósitos)', { n: totales.depositos })}</span></div>
-        <div><b>{kg(totales.recogidoKg)}</b><span>{t('recogidos ({n} recojos)', { n: totales.recojos })}</span></div>
+        <div><b>{kg(totales.depositadoKg)}</b><span>{t(totales.depositos === 1 ? 'depositados ({n} depósito)' : 'depositados ({n} depósitos)', { n: totales.depositos })}</span></div>
+        <div><b>{kg(totales.recogidoKg)}</b><span>{t(totales.recojos === 1 ? 'recogidos ({n} recojo)' : 'recogidos ({n} recojos)', { n: totales.recojos })}</span></div>
         <div><b>{kg(totales.recibidoKg)}</b><span>{t('recibidos en el centro para compost')}</span></div>
         <div><b>{kg(totales.rechazadoKg)}</b><span>{t('rechazados en el centro')}</span></div>
       </div>
@@ -99,8 +99,8 @@ export default function VistaContenedores() {
               <p>{t('Todavía no hay fotos. El operador saca una en cada recojo.')}</p>
             ) : (
               <p>
-                {t('{n} fotos · {c} con contaminación según el operador.', { n: revisadas.length, c: contaminadas })} {t('La IA coincidió en')}{' '}
-                <b>{t('{a} de {b}', { a: aciertosIa, b: revisadas.length })}</b> ({t('{n} dudosas', { n: dudosasIa })}); {t('la regla sin IA, en')}{' '}
+                {t(revisadas.length === 1 ? '{n} foto · {c} con contaminación según el operador.' : '{n} fotos · {c} con contaminación según el operador.', { n: revisadas.length, c: contaminadas })} {t('La IA coincidió en')}{' '}
+                <b>{t('{a} de {b}', { a: aciertosIa, b: revisadas.length })}</b> ({t(dudosasIa === 1 ? '{n} dudosa' : '{n} dudosas', { n: dudosasIa })}); {t('la regla sin IA, en')}{' '}
                 <b>{t('{a} de {b}', { a: aciertosRegla, b: revisadas.length })}</b>. {t('Es el conteo de esta demo, no la evaluación con fotos etiquetadas (esa está en la pestaña Datos e IA).')}
               </p>
             )}

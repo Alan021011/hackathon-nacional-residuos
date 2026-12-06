@@ -110,6 +110,9 @@ const colorDe = (tipo) => capaDe(tipo)?.color ?? '#475569'
 // Mapa en MapLibre (edificios 3D). Se carga aparte para no frenar el inicio de la página.
 const MapaPublico3d = lazy(() => import('../map/MapaPublico3d.jsx'))
 
+// Kg de la demo con un decimal: el centro puede aceptar 7,5 kg y no debe verse como 8.
+const kgDemo = (n) => n.toLocaleString(locale(), { maximumFractionDigits: 1 })
+
 function MapaPublico(props) {
   return (
     <Suspense fallback={<div className="mapa-publico mapa-cargando">{t('Cargando mapa…')}</div>}>
@@ -562,9 +565,9 @@ export default function VistaInicio({ ir }) {
             <h3 id="titulo-impacto">{t('Lo que mide la demo, en vivo')}</h3>
             <dl>
               <div><dt>{t('Contenedores conectados')}</dt><dd>{panel.contenedores.length}</dd></div>
-              <div><dt>{t('Kg depositados')}</dt><dd>{Math.round(tot.depositadoKg)}</dd></div>
-              <div><dt>{t('Kg recogidos')}</dt><dd>{Math.round(tot.recogidoKg)}</dd></div>
-              <div><dt>{t('Kg recibidos para compost')}</dt><dd>{Math.round(tot.recibidoKg)}</dd></div>
+              <div><dt>{t('Kg depositados')}</dt><dd>{kgDemo(tot.depositadoKg)}</dd></div>
+              <div><dt>{t('Kg recogidos')}</dt><dd>{kgDemo(tot.recogidoKg)}</dd></div>
+              <div><dt>{t('Kg recibidos para compost')}</dt><dd>{kgDemo(tot.recibidoKg)}</dd></div>
             </dl>
             <p className="ayuda">{t('Son datos de la demostración (el peso se simula con NFC), no resultados de un piloto.')}</p>
           </div>
