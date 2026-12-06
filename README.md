@@ -22,6 +22,10 @@ npm test         # API and sync tests
 
 **One command (Windows):** `npm run escaner` builds the web, starts the CICLO server on port 3001 if it is not running, starts the panel (port 5444, which forwards every data request to 3001, so the whole app works through the tunnel), opens the Cloudflare tunnel (retrying if Cloudflare refuses) and opens `#panel`; Ctrl+C stops everything. `npm run escaner -- -SinTunel` runs it on this computer only. Requirements and troubleshooting, in Spanish for the team: [ESCANER.md](ESCANER.md).
 
+## Deploy (Render)
+
+`render.yaml` describes one Render web service (free plan): `npm ci && npm run build`, then `npm start`, health check `/api/salud`, Node 22. Create it from the Render dashboard with **New → Blueprint** and this repository; every push to `main` redeploys. The public address is read from `RENDER_EXTERNAL_URL`, so the live panel's QR and the NFC tag URLs use it. On the free plan the service sleeps after 15 minutes without visits (about 50 s to wake up) and the SQLite demo data is emptied on restart or redeploy: open the site a minute before presenting and use "Fill example bins".
+
 ## Architecture
 
 ```

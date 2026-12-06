@@ -1,0 +1,15 @@
+# Despliegue en Render (Blueprint): un solo servicio web con la web compilada y el servidor de CICLO.
+# La base SQLite vive en el disco del servicio: en el plan gratis se vacía al reiniciar o redeplegar.
+services:
+  - type: web
+    name: ciclo-residuos
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/salud
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22.17.1

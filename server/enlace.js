@@ -16,7 +16,9 @@ async function apuntaAEsteServidor(url) {
 }
 
 export async function enlacePublico() {
-  if (process.env.URL_PUBLICA) return process.env.URL_PUBLICA
+  // En Render la dirección pública llega en RENDER_EXTERNAL_URL.
+  const fija = process.env.URL_PUBLICA || process.env.RENDER_EXTERNAL_URL
+  if (fija) return fija
   for (let puerto = 20241; puerto <= 20245; puerto++) {
     let hostname
     try {
