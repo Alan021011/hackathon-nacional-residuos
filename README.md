@@ -39,6 +39,9 @@ phone (React PWA) ──► local queue (localStorage) ──► REST API (Expre
 | `POST /api/puntos` | Publish a collection point |
 | `POST /api/revisiones` | Human confirmation or correction of the AI suggestion |
 | `GET /api/eventos` | Live updates (SSE) |
+| `GET /api/contenedores` | Bins with weight, fill level, state, pickup alerts and totals |
+| `POST /api/contenedores/:id/depositos` | One deposit into a bin (idempotent by id); opens a pickup alert when the bin crosses its threshold |
+| `POST /api/contenedores/:id/recojos` | Operator emptied the bin: records the kg taken and closes the alert |
 
 ## What the prototype does
 
@@ -47,6 +50,10 @@ phone (React PWA) ──► local queue (localStorage) ──► REST API (Expre
 3. **Pickup request**: sent to the collector view, which accepts or rejects it. No personal data is asked.
 4. **Ideas**: composting, paper cat litter and reuse guides.
 5. **Routes**: a one-screen dashboard with a tilted street map per municipality (Cercado, Colcapirhua, Quillacollo, Sacaba) that says which zones are collected each day, with ordered stops, simulated trucks, real recycling places and the estimated distance and diesel saved.
+
+6. **Smart bins (simulated sensor)**: a phone lies under a small organic-waste bin with its screen up and lights it green, yellow or red by fill level (`/contenedor/REST-001`). An NFC tag stuck on the bin opens `/d/REST-001`: each tap records one deposit of a fixed weight. **The NFC tap stands in for the load cell we do not have yet.** At 80% the server opens one pickup alert (no duplicates while it stays full), the **Contenedores** dashboard updates live (map, alerts, kg) and "Marcar recogido" records the kg taken and resets the bin. Bins and places are examples.
+
+   NFC demo: write the URL shown on each bin card (for example `http://<laptop-ip>:3001/d/REST-001`) to an NTAG213/215 tag with any NFC writer app. The phone must reach the laptop (same Wi-Fi).
 
 Rebuild the data (needs internet): `node scripts/generar-rutas.mjs` and `node scripts/generar-lugares.mjs`.
 

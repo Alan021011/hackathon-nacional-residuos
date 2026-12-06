@@ -10,9 +10,11 @@ import { RECOLECTORES } from './data/recolectores.js'
 
 // El tablero trae su propio motor de mapas: se carga solo al abrirlo.
 const VistaRutas = lazy(() => import('./views/VistaRutas.jsx'))
+const VistaContenedores = lazy(() => import('./views/VistaContenedores.jsx'))
 
 const VISTAS = [
   ['mapa', 'Mapa'],
+  ['contenedores', 'Contenedores'],
   ['rutas', 'Rutas'],
   ['detector', 'Detector'],
   ['ideas', 'Ideas'],
@@ -114,6 +116,12 @@ export default function App() {
       {vista === 'rutas' && (
         <Suspense fallback={<p className="vista">Cargando rutas…</p>}>
           <VistaRutas munis={munis} ir={ir} />
+        </Suspense>
+      )}
+
+      {vista === 'contenedores' && (
+        <Suspense fallback={<p className="vista">Cargando contenedores…</p>}>
+          <VistaContenedores />
         </Suspense>
       )}
 

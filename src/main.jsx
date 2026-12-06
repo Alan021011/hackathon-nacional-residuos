@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import 'leaflet/dist/leaflet.css'
 import './styles.css'
 import App from './App.jsx'
+import VistaContenedor, { esPaginaDeContenedor } from './views/VistaContenedor.jsx'
 
 window.addEventListener(
   'wheel',
@@ -20,6 +21,6 @@ window.addEventListener(
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    {esPaginaDeContenedor ? <VistaContenedor /> : <App />}
   </StrictMode>,
 )
