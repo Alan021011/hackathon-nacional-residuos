@@ -154,3 +154,29 @@
   .valorizacion li { grid-template-columns: auto minmax(0, 1fr); }
   .valor-kg { grid-column: 1 / -1; justify-items: start; }
 }
+
+/* BioCentro: lugares a donde llevamos los residuos */
+.destinos-lugares { margin-top: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+.destinos-lugares h3, .destinos-lugares > p { margin: 0 0 8px; }
+.destinos-lugares > p { color: #46604f; }
+.destinos-cuerpo { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.mapa-destinos { height: 560px; position: sticky; top: 70px; }
+.destinos-cuerpo ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; max-height: 560px; overflow-y: auto; }
+.destinos-cuerpo li { border: 1px solid var(--line); border-left: 5px solid var(--c); border-radius: 12px; background: #f4f8f3; }
+.destinos-cuerpo li[data-elegido] { background: #fff; box-shadow: 0 6px 18px rgba(7, 50, 31, 0.12); }
+.destinos-cuerpo li button { display: grid; gap: 2px; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.destino-cabeza { display: flex; align-items: center; gap: 8px; }
+.destino-cabeza i { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
+.destino-cabeza em { margin-left: auto; padding: 1px 8px; border-radius: 999px; font-style: normal; font-size: 12px; font-weight: 700; }
+.dato-real { background: #dcfce7; color: #14532d; }
+.dato-ejemplo { background: #fef3c7; color: #78350f; }
+.destinos-cuerpo li small { color: #46604f; }
+.destinos-cuerpo dl { display: grid; gap: 6px; margin: 0; padding: 0 12px 12px; }
+.destinos-cuerpo dt { font-size: 13px; font-weight: 700; color: #0b6b3a; }
+.destinos-cuerpo dd { margin: 0; font-size: 14px; }
+.etiqueta-destino.leaflet-tooltip { background: rgba(255, 255, 255, 0.95); color: #0c2a1b; border: 1px solid #d3e0d6; }
+@media (max-width: 900px) {
+  .destinos-cuerpo { grid-template-columns: 1fr; }
+  .mapa-destinos { height: 360px; position: static; }
+  .destinos-cuerpo ul { max-height: none; }
+}

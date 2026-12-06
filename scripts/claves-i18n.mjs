@@ -5,7 +5,7 @@ import { CAPAS, GUIA, RUTAS_SCZ, LUGARES } from '../src/data/catalogo.js'
 import { MODALIDAD, VERIFICACION, servicioEn } from '../src/lib/servicios.js'
 import { CONTENEDORES_DEMO, CENTRO_DEMO } from '../server/contenedores.js'
 import { TIPO_REPORTE } from '../src/gestion/useReportes.js'
-import { DESTINOS } from '../src/data/valorizacion.js'
+import { DESTINOS, LUGARES_DESTINO } from '../src/data/valorizacion.js'
 
 const ARCHIVOS = [
   'src/App.jsx', 'src/views/VistaInicio.jsx', 'src/views/VistaLanding.jsx', 'src/views/VistaDatos.jsx', 'src/views/VistaContenedor.jsx', 'src/views/VistaContenedores.jsx',
@@ -38,6 +38,7 @@ export function clavesDeDatos() {
   add(CENTRO_DEMO.nombre)
   Object.values(TIPO_REPORTE).forEach(add)
   for (const d of DESTINOS) { add(d.nombre); add(d.como); add(d.producto) }
+  for (const l of LUGARES_DESTINO) for (const k of ['nombre', 'tipo', 'frecuencia', 'llevamos', 'hace', 'produce']) add(l[k])
   // Secciones del panel de gestión: [id, ícono, 'Nombre', 'Qué se ve'].
   const panel = readFileSync(new URL('src/gestion/PanelGestion.jsx', raiz), 'utf8')
   for (const m of panel.matchAll(/\['[a-z]+', '[a-z]+', '([^']+)', '([^']*)'\]/g)) { add(m[1]); add(m[2]) }
