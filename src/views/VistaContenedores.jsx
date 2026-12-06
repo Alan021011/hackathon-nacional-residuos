@@ -2,14 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 import { useContenedores } from '../datos/useContenedores.js'
 import './contenedores.css'
+import { locale, t, useIdioma } from '../i18n/idioma.js'
 
 const ESTADO = {
   normal: ['Con espacio', '#12a150'],
   advertencia: ['Llenándose', '#e0a100'],
   listo: ['Listo para recoger', '#d92d20'],
 }
-const kg = (n) => `${(Math.round(n * 10) / 10).toLocaleString('es-BO')} kg`
-const hora = (iso) => (iso ? new Date(iso).toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—')
+const kg = (n) => `${(Math.round(n * 10) / 10).toLocaleString(locale())} kg`
+const hora = (iso) => (iso ? new Date(iso).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—')
 
 // Dirección que deben abrir las etiquetas NFC: la de la red local (no la de redes virtuales como 192.168.56.x).
 function direccionParaNfc(direcciones = []) {
@@ -42,21 +43,22 @@ function MapaContenedores({ contenedores }) {
         capas.current.set(c.id, capa)
       }
       capa.setStyle({ color: '#fff', fillColor: color, radius: radio })
-      capa.bindTooltip(`<b>${c.id}</b> · ${Math.round(Math.min(c.nivel, 1) * 100)}% · ${kg(c.peso)}<br>${texto}`, { direction: 'top' })
+      capa.bindTooltip(`<b>${c.id}</b> · ${Math.round(Math.min(c.nivel, 1) * 100)}% · ${kg(c.peso)}<br>${t(texto)}`, { direction: 'top' })
     }
     if (contenedores.length) mapa.current.fitBounds(L.latLngBounds(contenedores.map((c) => [c.lat, c.lng])).pad(0.3))
   }, [contenedores])
 
-  return <div ref={caja} className="panel-mapa" aria-label="Mapa de contenedores" />
+  return <div ref={caja} className="panel-mapa" aria-label={t('Mapa de contenedores')} />
 }
 
 export default function VistaContenedores() {
+  useIdioma()
   const { panel, error, depositar, recoger, reiniciar } = useContenedores()
   const [reiniciado, setReiniciado] = useState(false)
   const [fallo, setFallo] = useState('')
   const accion = (p) => p.then(() => setFallo('')).catch((e) => setFallo(e.message))
 
-  if (!panel) return <main className="vista"><p>{error || 'Cargando contenedores…'}</p></main>
+  if (!panel) return <main className="vista"><p>{t(error || 'Cargando contenedores…')}</p></main>
 
   const { contenedores, alertas, totales } = panel
   const nombres = Object.fromEntries(contenedores.map((c) => [c.id, c.nombre]))
@@ -72,47 +74,46 @@ export default function VistaContenedores() {
 
   return (
     <main className="vista panel-ciclo">
-      <h2>Contenedores en vivo</h2>
+      <h2>{t('Contenedores en vivo')}</h2>
       <p className="nota-simulacion">
-        <b>Simulación del sensor.</b> Todavía no hay celda de carga: cada toque de la etiqueta NFC del bote registra un
-        depósito con un peso fijo. Las ubicaciones son de ejemplo. Lo demás (alertas, estado y recojo) es real.
+        <b>{t('Simulación del sensor.')}</b> {t('Todavía no hay celda de carga: cada toque de la etiqueta NFC del bote registra un depósito con un peso fijo. Las ubicaciones son de ejemplo. Lo demás (alertas, estado y recojo) es real.')}
       </p>
-      {(error || fallo) && <p className="alerta" role="alert">{fallo || error}</p>}
+      {(error || fallo) && <p className="alerta" role="alert">{t(fallo || error)}</p>}
 
       <div className="panel-cifras">
-        <div><b>{contenedores.length}</b><span>contenedores</span></div>
-        <div><b>{listos}</b><span>esperan recojo</span></div>
-        <div><b>{kg(enContenedores)}</b><span>en los contenedores ahora</span></div>
-        <div><b>{kg(totales.depositadoKg)}</b><span>depositados ({totales.depositos} depósitos)</span></div>
-        <div><b>{kg(totales.recogidoKg)}</b><span>recogidos ({totales.recojos} recojos)</span></div>
-        <div><b>{kg(totales.recibidoKg)}</b><span>recibidos en el centro para compost</span></div>
-        <div><b>{kg(totales.rechazadoKg)}</b><span>rechazados en el centro</span></div>
+        <div><b>{contenedores.length}</b><span>{t('contenedores')}</span></div>
+        <div><b>{listos}</b><span>{t('esperan recojo')}</span></div>
+        <div><b>{kg(enContenedores)}</b><span>{t('en los contenedores ahora')}</span></div>
+        <div><b>{kg(totales.depositadoKg)}</b><span>{t('depositados ({n} depósitos)', { n: totales.depositos })}</span></div>
+        <div><b>{kg(totales.recogidoKg)}</b><span>{t('recogidos ({n} recojos)', { n: totales.recojos })}</span></div>
+        <div><b>{kg(totales.recibidoKg)}</b><span>{t('recibidos en el centro para compost')}</span></div>
+        <div><b>{kg(totales.rechazadoKg)}</b><span>{t('rechazados en el centro')}</span></div>
       </div>
 
       <div className="panel-cuerpo">
         <div>
           <MapaContenedores contenedores={contenedores} />
           <section className="revision-ia">
-            <h3>Fotos revisadas al recoger</h3>
+            <h3>{t('Fotos revisadas al recoger')}</h3>
             {revisadas.length === 0 ? (
-              <p>Todavía no hay fotos. El operador saca una en cada recojo.</p>
+              <p>{t('Todavía no hay fotos. El operador saca una en cada recojo.')}</p>
             ) : (
               <p>
-                {revisadas.length} {revisadas.length === 1 ? 'foto' : 'fotos'} · {contaminadas} con contaminación según el operador. La IA coincidió en{' '}
-                <b>{aciertosIa} de {revisadas.length}</b> ({dudosasIa} dudosas); la regla sin IA, en{' '}
-                <b>{aciertosRegla} de {revisadas.length}</b>. Es el conteo de esta demo, no la evaluación con fotos etiquetadas (esa está en la pestaña Datos e IA).
+                {t('{n} fotos · {c} con contaminación según el operador.', { n: revisadas.length, c: contaminadas })} {t('La IA coincidió en')}{' '}
+                <b>{t('{a} de {b}', { a: aciertosIa, b: revisadas.length })}</b> ({t('{n} dudosas', { n: dudosasIa })}); {t('la regla sin IA, en')}{' '}
+                <b>{t('{a} de {b}', { a: aciertosRegla, b: revisadas.length })}</b>. {t('Es el conteo de esta demo, no la evaluación con fotos etiquetadas (esa está en la pestaña Datos e IA).')}
               </p>
             )}
           </section>
-          <h3>Alertas de recojo</h3>
+          <h3>{t('Alertas de recojo')}</h3>
           {alertas.length === 0 ? (
-            <p className="vacio">Ningún contenedor llegó todavía a su umbral.</p>
+            <p className="vacio">{t('Ningún contenedor llegó todavía a su umbral.')}</p>
           ) : (
             <ul className="alertas-lista">
               {alertas.map((a) => (
                 <li key={a.id} className={a.atendida ? '' : 'abierta'}>
-                  <b>{a.contenedor}</b> · {nombres[a.contenedor]} llegó a {kg(a.peso)} a las {hora(a.creada)}
-                  {a.atendida ? ` · recogido a las ${hora(a.atendida)}` : ' · esperando recojo'}
+                  <b>{a.contenedor}</b> · {t(nombres[a.contenedor])} {t('llegó a {kg} a las {h}', { kg: kg(a.peso), h: hora(a.creada) })}
+                  {a.atendida ? ` · ${t('recogido a las {h}', { h: hora(a.atendida) })}` : ` · ${t('esperando recojo')}`}
                 </li>
               ))}
             </ul>
@@ -127,23 +128,23 @@ export default function VistaContenedores() {
               <article key={c.id} className={`contenedor contenedor-${c.estado}`}>
                 <h4>
                   <span>{c.id}</span>
-                  <span className="etiqueta-estado">{c.alerta ? 'Recojo pedido' : texto}</span>
+                  <span className="etiqueta-estado">{t(c.alerta ? 'Recojo pedido' : texto)}</span>
                 </h4>
-                <small>{c.nombre} · {c.lugar} · {c.tipo === 'mercado' ? 'contenedor grande' : 'contenedor pequeño'}</small>
-                <div className="barra-nivel" title={`Umbral de recojo: ${Math.round(c.umbral * 100)}%`}>
+                <small>{t(c.nombre)} · {t(c.lugar)} · {t(c.tipo === 'mercado' ? 'contenedor grande' : 'contenedor pequeño')}</small>
+                <div className="barra-nivel" title={t('Umbral de recojo: {n}%', { n: Math.round(c.umbral * 100) })}>
                   <i style={{ width: `${Math.min(c.nivel, 1) * 100}%` }} />
                   <u style={{ left: `${c.umbral * 100}%` }} />
                 </div>
                 <div>
-                  <b>{kg(c.peso)}</b> de {c.capacidadKg} kg ({Math.round(c.nivel * 100)}%) · última lectura {hora(c.actualizado)}
+                  <b>{kg(c.peso)}</b> {t('de {n} kg', { n: c.capacidadKg })} ({Math.round(c.nivel * 100)}%) · {t('última lectura')} {hora(c.actualizado)}
                 </div>
-                <div>Etiqueta NFC: <span className="nfc-enlace">{enlace}</span></div>
+                <div>{t('Etiqueta NFC:')} <span className="nfc-enlace">{enlace}</span></div>
                 <div className="contenedor-acciones">
                   <button type="button" className="principal" disabled={c.peso === 0} onClick={() => accion(recoger(c.id))}>
-                    Marcar recogido
+                    {t('Marcar recogido')}
                   </button>
-                  <button type="button" onClick={() => accion(depositar(c.id))}>Simular +{c.kgPorDeposito} kg</button>
-                  <a href={`/contenedor/${c.id}`} target="_blank" rel="noreferrer">Pantalla del bote</a>
+                  <button type="button" onClick={() => accion(depositar(c.id))}>{t('Simular +{n} kg', { n: c.kgPorDeposito })}</button>
+                  <a href={`/contenedor/${c.id}`} target="_blank" rel="noreferrer">{t('Pantalla del bote')}</a>
                 </div>
               </article>
             )
@@ -151,19 +152,19 @@ export default function VistaContenedores() {
         </div>
       </div>
       <section className="reinicio-demo" aria-labelledby="titulo-reinicio">
-        <h3 id="titulo-reinicio">Preparar la demo</h3>
-        <p>Vacía los contenedores y borra depósitos, alertas, recojos, entregas y reportes de vecinos. Úsalo antes de presentar.</p>
+        <h3 id="titulo-reinicio">{t('Preparar la demo')}</h3>
+        <p>{t('Vacía los contenedores y borra depósitos, alertas, recojos, entregas y reportes de vecinos. Úsalo antes de presentar.')}</p>
         <button
           type="button"
           className="boton-reinicio"
           onClick={() => {
-            if (!window.confirm('¿Reiniciar la demo? Se borran todos los depósitos, recojos, entregas y reportes. No se puede deshacer.')) return
+            if (!window.confirm(t('¿Reiniciar la demo? Se borran todos los depósitos, recojos, entregas y reportes. No se puede deshacer.'))) return
             accion(reiniciar().then(() => setReiniciado(true)))
           }}
         >
-          Reiniciar la demo
+          {t('Reiniciar la demo')}
         </button>
-        {reiniciado && <p role="status">Listo: la demo quedó en cero.</p>}
+        {reiniciado && <p role="status">{t('Listo: la demo quedó en cero.')}</p>}
       </section>
     </main>
   )

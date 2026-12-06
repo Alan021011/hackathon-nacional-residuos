@@ -5,6 +5,7 @@ import { Map as Mapa, Marker, NavigationControl, Popup, setWorkerUrl } from 'map
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { crearCapaCamiones } from './camiones3d.js'
+import { segun, t, useIdioma } from '../i18n/idioma.js'
 
 setWorkerUrl(workerUrl)
 
@@ -26,6 +27,15 @@ const TEXTOS = {
   'NavigationControl.ZoomIn': 'Acercar',
   'NavigationControl.ZoomOut': 'Alejar',
   'NavigationControl.ResetBearing': 'Volver al norte',
+}
+
+const TEXTS_EN = {
+  'CooperativeGesturesHandler.WindowsHelpText': 'Use Ctrl + scroll to zoom the map',
+  'CooperativeGesturesHandler.MacHelpText': 'Use ⌘ + scroll to zoom the map',
+  'CooperativeGesturesHandler.MobileHelpText': 'Use two fingers to move the map',
+  'NavigationControl.ZoomIn': 'Zoom in',
+  'NavigationControl.ZoomOut': 'Zoom out',
+  'NavigationControl.ResetBearing': 'Reset bearing to north',
 }
 
 async function elegirEstilo() {
@@ -68,6 +78,7 @@ export default function MapaPublico3d({ lugares, punto, capas, foco, camiones, r
   const [listo, setListo] = useState(false)
   const [con3d, setCon3d] = useState(false)
   lugaresRef.current = lugares
+  useIdioma()
 
   useEffect(() => {
     let cancelado = false
@@ -81,8 +92,8 @@ export default function MapaPublico3d({ lugares, punto, capas, foco, camiones, r
         zoom: 12,
         maxZoom: 18,
         cooperativeGestures: true,
-        locale: TEXTOS,
-        attributionControl: { compact: true, customAttribution: 'Rutas de ejemplo: OSRM · Camión: Kenney (CC0)' },
+        locale: segun(TEXTOS, TEXTS_EN),
+        attributionControl: { compact: true, customAttribution: t('Rutas de ejemplo: OSRM · Camión: Kenney (CC0)') },
         ...(modo3d ? INCLINADO : PLANO),
       })
       m.addControl(new NavigationControl({ visualizePitch: true }), 'top-right')
@@ -170,7 +181,7 @@ export default function MapaPublico3d({ lugares, punto, capas, foco, camiones, r
       const el = mk.getElement()
       el.className = `cm-pin-ciclo cm-pin-ciclo-${l.estado}`
       el.innerHTML = `<span>${pct}%</span>`
-      el.title = `${l.nombre}: ${pct}%`
+      el.title = `${t(l.nombre)}: ${pct}%`
     }
     for (const [id, mk] of marcasCiclo.current) {
       if (vivos.has(id)) continue
@@ -205,7 +216,7 @@ export default function MapaPublico3d({ lugares, punto, capas, foco, camiones, r
         if (!mk) {
           const el = elemento('cm-placa')
           el.style.setProperty('--c', c.ruta.color)
-          el.title = `${c.ruta.id} · ${c.ruta.nombre} (simulado)`
+          el.title = `${c.ruta.id} · ${t(c.ruta.nombre)} (${t('simulado')})`
           el.addEventListener('click', (e) => {
             e.stopPropagation()
             popup.current.setLngLat(mk.getLngLat()).setDOMContent(crearPopupCamion(c.ruta)).addTo(m)
@@ -229,7 +240,7 @@ export default function MapaPublico3d({ lugares, punto, capas, foco, camiones, r
     marcaPunto.current?.remove()
     if (!punto) return
     const el = elemento('cm-pin-yo', '<i></i>')
-    el.title = 'Tu ubicación'
+    el.title = t('Tu ubicación')
     marcaPunto.current = new Marker({ element: el }).setLngLat([punto.lng, punto.lat]).addTo(mapa.current)
     const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches
     mapa.current.flyTo({ center: [punto.lng, punto.lat], zoom: 15, ...(modo3d ? INCLINADO : PLANO), duration: quieto ? 0 : 1600, essential: false })
@@ -245,5 +256,5 @@ export default function MapaPublico3d({ lugares, punto, capas, foco, camiones, r
     mapa.current.once('moveend', () => popup.current.setLngLat([l.lng, l.lat]).setDOMContent(crearPopup(l)).addTo(mapa.current))
   }, [listo, foco, crearPopup])
 
-  return <div ref={caja} className="mapa-publico" role="region" aria-label="Mapa de servicios de residuos" />
+  return <div ref={caja} className="mapa-publico" role="region" aria-label={t('Mapa de servicios de residuos')} />
 }

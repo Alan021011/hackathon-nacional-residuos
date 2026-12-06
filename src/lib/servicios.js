@@ -23,7 +23,7 @@ export function metros(a, b) {
   return 2 * RADIO_TIERRA_M * Math.asin(Math.sqrt(h))
 }
 
-export const distanciaTexto = (m) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toLocaleString('es-BO', { maximumFractionDigits: 1 })} km`)
+export const distanciaTexto = (m, loc = 'es-BO') => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toLocaleString(loc, { maximumFractionDigits: 1 })} km`)
 
 // --- Santa Cruz de la Sierra -------------------------------------------------------------------
 // Horarios por anillo/distrito del comunicado municipal del 9 de julio de 2026, publicado durante la

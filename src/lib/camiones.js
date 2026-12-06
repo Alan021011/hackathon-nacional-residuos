@@ -4,6 +4,7 @@ import { posicion } from './recorrido.js'
 import { metros } from './servicios.js'
 
 export const DIAS_SEMANA = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
+export const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 export const PASA_A_MENOS_DE_M = 450 // la ruta "pasa por tu zona" si su recorrido queda a menos de esto
 
 export const minutos = (hhmm) => {
@@ -61,12 +62,19 @@ export function llegada(r, punto, fecha) {
   }
   for (let k = 1; k <= 7; k++) {
     const otro = (dia + k) % 7
-    if (r.dias.includes(otro)) return { ...base, tipo: 'proximo', dia: k === 1 ? 'mañana' : `el ${DIAS_SEMANA[otro]}` }
+    if (r.dias.includes(otro)) return { ...base, tipo: 'proximo', dia: k === 1 ? 'mañana' : `el ${DIAS_SEMANA[otro]}`, diaNum: otro, manana: k === 1 }
   }
   return null
 }
 
-export function diasTexto(dias) {
+// en = true: el mismo texto en inglés ("Monday, Wednesday and Friday").
+export function diasTexto(dias, en = false) {
+  if (en) {
+    if (dias.length === 7) return 'Every day'
+    if (dias.length === 6 && !dias.includes(0)) return 'Monday to Saturday'
+    const n = [1, 2, 3, 4, 5, 6, 0].filter((d) => dias.includes(d)).map((d) => DAYS[d])
+    return n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n.at(-1)}` : n[0]
+  }
   if (dias.length === 7) return 'Todos los días'
   if (dias.length === 6 && !dias.includes(0)) return 'Lunes a sábado'
   const nombres = [1, 2, 3, 4, 5, 6, 0].filter((d) => dias.includes(d)).map((d) => DIAS_SEMANA[d])

@@ -1,3 +1,5 @@
+import { t } from '../i18n/idioma.js'
+
 const TEXTOS = {
   conectando: 'Conectando…',
   'en-linea': 'En línea',
@@ -14,10 +16,10 @@ const AYUDA = {
 
 export default function EstadoConexion({ conexion, pendientes }) {
   return (
-    <span className={`conexion conexion-${conexion}`} title={AYUDA[conexion]} role="status">
+    <span className={`conexion conexion-${conexion}`} title={t(AYUDA[conexion])} role="status">
       <i aria-hidden="true" />
-      {TEXTOS[conexion]}
-      {pendientes > 0 && ` · ${pendientes} por enviar`}
+      {t(TEXTOS[conexion])}
+      {pendientes > 0 && ` · ${t('{n} por enviar', { n: pendientes })}`}
     </span>
   )
 }

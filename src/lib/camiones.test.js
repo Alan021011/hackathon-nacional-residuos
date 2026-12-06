@@ -29,6 +29,8 @@ test('textos de días y horas', () => {
   assert.equal(diasTexto([1, 3, 5]), 'Lunes, miércoles y viernes')
   assert.equal(diasTexto([1, 2, 3, 4, 5, 6]), 'Lunes a sábado')
   assert.equal(diasTexto([0, 1, 2, 3, 4, 5, 6]), 'Todos los días')
+  assert.equal(diasTexto([1, 3, 5], true), 'Monday, Wednesday and Friday')
+  assert.equal(diasTexto([1, 2, 3, 4, 5, 6], true), 'Monday to Saturday')
   assert.equal(hora(19 * 60 + 5.4), '19:05')
 })
 

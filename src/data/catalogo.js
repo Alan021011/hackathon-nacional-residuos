@@ -1,8 +1,8 @@
 // Catálogo público de CICLO MAPS: une fuentes distintas en un mismo formato.
 // Campos: id, tipo, nombre, lat, lng, recibe, horario, operador, fuente, fecha, verificacion, referencia.
-import OSM_CBBA from './lugaresOsm.json'
-import OSM_SCZ from './lugaresSantaCruz.json'
-import RUTAS_SCZ from './rutasSantaCruz.json'
+import OSM_CBBA from './lugaresOsm.json' with { type: 'json' }
+import OSM_SCZ from './lugaresSantaCruz.json' with { type: 'json' }
+import RUTAS_SCZ from './rutasSantaCruz.json' with { type: 'json' }
 import { CALENDARIO, DIAS, MUNICIPIOS, ZONAS } from './zonas.js'
 
 // Tipos de lugar = capas del mapa.

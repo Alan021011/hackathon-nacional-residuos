@@ -793,3 +793,10 @@ html, body, #root, .pagina { background: var(--bosque); }
   .barra button { flex: none; min-height: 40px; }
   .barra .conexion { display: none; }
 }
+
+/* Selector de idioma (ES / EN) */
+.selector-idioma { display: inline-flex; flex: none; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); }
+.barra .selector-idioma { flex: none; overflow: visible; flex-wrap: nowrap; }
+.selector-idioma button { min-width: 44px; min-height: 36px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: inherit; font-weight: 700; cursor: pointer; }
+.selector-idioma button[aria-pressed='true'] { background: #b8f23c; color: #0c2a1b; }
+.selector-idioma button:focus-visible { outline: 3px solid #1d6fd1; outline-offset: 1px; }

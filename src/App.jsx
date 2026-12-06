@@ -9,6 +9,8 @@ import VistaRecolector from './views/VistaRecolector.jsx'
 import { useSincronizado } from './datos/useSincronizado.js'
 import EstadoConexion from './components/EstadoConexion.jsx'
 import { RECOLECTORES } from './data/recolectores.js'
+import SelectorIdioma from './components/SelectorIdioma.jsx'
+import { t, useIdioma } from './i18n/idioma.js'
 
 const VistaPanel = lazy(() => import('./views/VistaPanel.jsx'))
 // El tablero trae su propio motor de mapas: se carga solo al abrirlo.
@@ -42,6 +44,7 @@ const vistaDeUrl = () => {
 }
 
 export default function App() {
+  useIdioma()
   const [vista, setVista] = useState(vistaDeUrl)
   const [deptos, setDeptos] = useState(null)
   const [munis, setMunis] = useState(null)
@@ -115,11 +118,12 @@ export default function App() {
           <div>
             {VISTAS.map(([id, nombre]) => (
               <button key={id} type="button" aria-current={vista === id ? 'page' : undefined} onClick={() => ir(id)}>
-                {nombre}
+                {t(nombre)}
                 {id === 'recolector' && pendientes > 0 && <b>{pendientes}</b>}
               </button>
             ))}
           </div>
+          <SelectorIdioma />
           <EstadoConexion conexion={datos.conexion} pendientes={datos.pendientesDeEnvio} />
         </nav>
       )}
@@ -129,19 +133,19 @@ export default function App() {
         </p>
       )}
       {vista === 'inicio' && (
-        <Suspense fallback={<p className="vista">Cargando…</p>}>
+        <Suspense fallback={<p className="vista">{t('Cargando…')}</p>}>
           <VistaInicio ir={ir} />
         </Suspense>
       )}
 
       {vista === 'contenedores' && (
-        <Suspense fallback={<p className="vista">Cargando contenedores…</p>}>
+        <Suspense fallback={<p className="vista">{t('Cargando contenedores…')}</p>}>
           <VistaContenedores />
         </Suspense>
       )}
 
       {(vista === 'operador' || vista === 'centro') && (
-        <Suspense fallback={<p className="vista">Cargando…</p>}>
+        <Suspense fallback={<p className="vista">{t('Cargando…')}</p>}>
           {vista === 'operador' ? <VistaOperador /> : <VistaCentro />}
         </Suspense>
       )}
@@ -167,7 +171,7 @@ export default function App() {
         </Suspense>
       )}
       {vista === 'datos' && (
-        <Suspense fallback={<p className="vista">Cargando…</p>}>
+        <Suspense fallback={<p className="vista">{t('Cargando…')}</p>}>
           <VistaDatos />
         </Suspense>
       )}

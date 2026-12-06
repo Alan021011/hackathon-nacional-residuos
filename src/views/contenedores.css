@@ -101,3 +101,4 @@
 .boton-reinicio { min-height: 44px; padding: 8px 18px; border-radius: 999px; border: 2px solid #ffb4ab; background: transparent; color: #fff; font-weight: 700; cursor: pointer; }
 .boton-reinicio:hover { background: rgba(255, 180, 171, 0.15); }
 .boton-reinicio:focus-visible { outline: 3px solid #b8f23c; outline-offset: 2px; }
+.modulo header .modulo-idioma { position: absolute; top: 14px; right: 14px; z-index: 2; background: rgba(0, 0, 0, 0.25); color: #fff; }

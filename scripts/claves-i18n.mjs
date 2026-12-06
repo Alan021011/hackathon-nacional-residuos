@@ -1,0 +1,60 @@
+// Junta los textos que la interfaz traduce con t(): los escritos en el código y los que vienen de los datos.
+// Lo usa el test de traducciones (src/i18n/en.test.js) y sirve para ver qué falta: node scripts/claves-i18n.mjs
+import { readFileSync } from 'node:fs'
+import { CAPAS, GUIA, RUTAS_SCZ, LUGARES } from '../src/data/catalogo.js'
+import { MODALIDAD, VERIFICACION, servicioEn } from '../src/lib/servicios.js'
+import { CONTENEDORES_DEMO, CENTRO_DEMO } from '../server/contenedores.js'
+
+const ARCHIVOS = [
+  'src/App.jsx', 'src/views/VistaInicio.jsx', 'src/views/VistaDatos.jsx', 'src/views/VistaContenedor.jsx', 'src/views/VistaContenedores.jsx',
+  'src/views/VistaOperador.jsx', 'src/views/VistaCentro.jsx', 'src/components/EvaluacionContaminacion.jsx', 'src/map/MapaPublico3d.jsx', 'src/components/EstadoConexion.jsx',
+]
+const raiz = new URL('../', import.meta.url)
+
+export function clavesDelCodigo() {
+  const claves = new Set()
+  for (const a of ARCHIVOS) {
+    const s = readFileSync(new URL(a, raiz), 'utf8')
+    for (const m of s.matchAll(/\bt\(\s*'([^']*)'/g)) claves.add(m[1])
+    // t(cond ? 'a' : 'b')
+    for (const m of s.matchAll(/\bt\([^()]*?\?\s*'([^']*)'\s*:\s*'([^']*)'/g)) { claves.add(m[1]); claves.add(m[2]) }
+  }
+  return claves
+}
+
+// Textos de datos que se muestran con t(variable).
+export function clavesDeDatos() {
+  const c = new Set()
+  const add = (v) => v && c.add(v)
+  for (const v of Object.values(VERIFICACION)) { add(v.texto); add(v.ayuda) }
+  Object.values(MODALIDAD).forEach(add)
+  for (const k of CAPAS) { add(k.nombre); add(k.ayuda) }
+  for (const g of GUIA) { add(g.nombre); add(g.como); add(g.sino) }
+  for (const r of RUTAS_SCZ.rutas) { add(r.nombre); add(r.vehiculo) }
+  for (const x of CONTENEDORES_DEMO) { add(x.nombre); add(x.lugar) }
+  add(CENTRO_DEMO.nombre)
+  // Servicio por zona en Santa Cruz: un punto por anillo.
+  for (const km of [0.5, 1.6, 3, 6]) {
+    const s = servicioEn({ lat: -17.7833 + km / 110.6, lng: -63.1821 })
+    for (const k of ['zona', 'estimado', 'nota', 'fuente']) add(s[k])
+    for (const o of s.opciones) { add(o.distritos); add(o.dias); add(o.ventana) }
+  }
+  const sin = servicioEn({ lat: -16.5, lng: -68.15 })
+  add(sin.nota)
+  // Lugares propios (no los de OpenStreetMap, que son nombres propios).
+  for (const l of LUGARES.filter((x) => x.fuente !== 'OpenStreetMap')) { add(l.nombre); add(l.referencia); add(l.horario); add(l.fuente) }
+  // Mensajes de error del servidor que se muestran tal cual.
+  for (const a of ['server/app.js']) {
+    const s = readFileSync(new URL(a, raiz), 'utf8')
+    for (const m of s.matchAll(/error: '([^']+)'/g)) add(m[1])
+  }
+  return c
+}
+
+if (process.argv[1]?.endsWith('claves-i18n.mjs')) {
+  const { default: EN } = await import('../src/i18n/en.js').catch(() => ({ default: {} }))
+  const todas = [...clavesDelCodigo(), ...clavesDeDatos()]
+  const faltan = [...new Set(todas)].filter((k) => !(k in EN))
+  console.log(JSON.stringify(faltan, null, 1))
+  console.error(`${faltan.length} sin traducir de ${new Set(todas).size}`)
+}
