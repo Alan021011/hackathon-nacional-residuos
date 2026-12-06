@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import QRCode from 'qrcode'
 import { detectar, detectarRapido } from '../ai/detector.js'
 import Recuadros from '../components/Recuadros.jsx'
-import { LOTES, lotePorId } from '../data/detectables.js'
-import { aFoto } from '../lib/captura.js'
+import { LOTES, lotePorId, objetoPorId } from '../data/detectables.js'
+import { aFoto, miniatura } from '../lib/captura.js'
 import { recibirVideo } from '../lib/directo.js'
-import { aviso, combinar, sostener } from '../lib/reglasLote.js'
+import { agregar, seguir } from '../lib/registro.js'
+import { aviso, combinar, estadoDe, sostener } from '../lib/reglasLote.js'
 
 const pausa = (ms) => new Promise((r) => setTimeout(r, ms))
 const LETRAS = 'abcdefghjkmnpqrstuvwxyz23456789'
@@ -14,6 +15,19 @@ const SIN_SENAL_MS = 3000
 const REPASO_CADA_MS = 2500 // descanso entre dos repasos detallados automáticos
 const REPASO_VALE_MS = 6000 // luego sus recuadros se consideran viejos
 const REPASO_TRAS_FALLO_MS = 30_000
+
+const CLAVE_REGISTRO = 'cachivache.registro'
+const ETIQUETA = { permitido: 'Puede pasar', 'no-permitido': 'No puede pasar', peligroso: 'Peligroso', dudoso: 'Revisar' }
+
+function registroGuardado() {
+  try {
+    return JSON.parse(sessionStorage.getItem(CLAVE_REGISTRO)) ?? []
+  } catch {
+    return []
+  }
+}
+
+const horaDe = (t) => new Date(t).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
 
 function salaGuardada() {
   let sala = sessionStorage.getItem(CLAVE)
@@ -37,6 +51,16 @@ export default function VistaPanel() {
   const repasarActual = useRef(repasar)
   repasarActual.current = repasar
   const repasoEnCurso = useRef(null)
+  const [registro, setRegistro] = useState(registroGuardado) // objetos que entraron, el más reciente primero
+
+  // Se guarda solo en esta pestaña: si se recarga la página, el registro sigue.
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(CLAVE_REGISTRO, JSON.stringify(registro))
+    } catch {
+      // Sin espacio: el registro sigue en pantalla, pero no se conserva al recargar.
+    }
+  }, [registro])
   const [detalle, setDetalle] = useState(null) // { url, detecciones, ms } | 'analizando'
   const [avance, setAvance] = useState(null)
   const [error, setError] = useState('')
@@ -145,7 +169,8 @@ export default function VistaPanel() {
       if (!repasarActual.current || repasoEnCurso.current || performance.now() < siguienteRepaso) return
       repasoEnCurso.current = detectar(foto, setAvance)
         .then(({ detecciones }) => {
-          repaso = { detecciones, hora: performance.now() }
+          // Cada recuadro recuerda la imagen que lo vio: la miniatura se recorta de esa, no de la actual.
+          repaso = { detecciones: detecciones.map((d) => ({ ...d, origen: foto })), hora: performance.now() }
           siguienteRepaso = performance.now() + REPASO_CADA_MS
           setFalloRepaso(false)
         })
@@ -155,6 +180,39 @@ export default function VistaPanel() {
           setFalloRepaso(true)
         })
         .finally(() => { repasoEnCurso.current = null })
+    }
+
+    // Registro de lo que entra: una captura recortada y sus datos, una vez por objeto.
+    let activos = []
+    async function registrar(detecciones, foto, lote, ahora) {
+      // En el lote orgánico la comida es lo esperado: no se captura. Solo queda lo que no debería estar.
+      const relevantes = lote.id === 'organico' ? detecciones.filter((d) => d.id !== 'organico') : detecciones
+      const { activos: siguientes, nuevos, cambiados } = seguir(activos, relevantes, ahora)
+      activos = siguientes
+      if (cambiados.length) {
+        setRegistro((r) => r.map((e) => {
+          const c = cambiados.find((x) => x.clave === e.clave)
+          return c ? { ...e, objeto: c.id, estado: estadoDe(c, lotePorId(e.lote)) } : e
+        }))
+      }
+      if (!nuevos.length) return
+      const entradas = []
+      for (const d of nuevos) {
+        try {
+          entradas.push({
+            clave: d.clave,
+            foto: await miniatura(d.origen ?? foto, d.caja),
+            objeto: d.id,
+            estado: estadoDe(d, lote),
+            puntaje: d.puntaje,
+            lote: lote.id,
+            cuando: Date.now(),
+          })
+        } catch (fallo) {
+          console.error(fallo)
+        }
+      }
+      if (sigue && entradas.length) setRegistro((r) => agregar(r, entradas))
     }
 
     let sostenido = null
@@ -180,6 +238,7 @@ export default function VistaPanel() {
           const lote = loteActual.current
           if (sostenido?.lote !== lote.id) sostenido = null
           sostenido = { ...sostener(sostenido, aviso(detecciones, lote), ahora), lote: lote.id }
+          registrar(detecciones, foto, lote, ahora).catch(console.error)
           setVivo({ detecciones, ms: salida.ms, aviso: sostenido })
           setAvance(null)
           setError('')
@@ -283,15 +342,42 @@ export default function VistaPanel() {
               {mensaje.detalle}
             </p>
           )}
-          <div hidden={!!fijo || !hayImagen}>
-            <Recuadros detecciones={vivo?.detecciones ?? []} lote={lote}>
-              <>
-                <video ref={video} hidden={!directo} autoPlay playsInline muted aria-label="Video del celular" />
-                <canvas ref={lienzo} hidden={directo} aria-label="Fotos del celular" />
-              </>
-            </Recuadros>
+          <div className="video-registro">
+            <div className="video-zona">
+              <div hidden={!!fijo || !hayImagen}>
+                <Recuadros detecciones={vivo?.detecciones ?? []} lote={lote}>
+                  <>
+                    <video ref={video} hidden={!directo} autoPlay playsInline muted aria-label="Video del celular" />
+                    <canvas ref={lienzo} hidden={directo} aria-label="Fotos del celular" />
+                  </>
+                </Recuadros>
+              </div>
+              {fijo && <Recuadros url={fijo.url} detecciones={fijo.detecciones} lote={lote} />}
+            </div>
+            <aside className="registro" aria-label="Registro de objetos que entraron">
+              <div className="registro-cabecera">
+                <h3>Registro ({registro.length})</h3>
+                {registro.length > 0 && <button type="button" className="secundario" onClick={() => setRegistro([])}>Borrar</button>}
+              </div>
+              {registro.length === 0 ? (
+                <p className="registro-vacio">Aquí queda una captura de cada objeto que no debería estar en el lote, con su hora.</p>
+              ) : (
+                <ul>
+                  {registro.map((e) => (
+                    <li key={e.clave} className={`es-${e.estado}`}>
+                      <img src={e.foto} alt={objetoPorId(e.objeto).nombre} />
+                      <div>
+                        <strong>{objetoPorId(e.objeto).nombre}</strong>
+                        <span className="sello-registro">{ETIQUETA[e.estado]}</span>
+                        <small>{horaDe(e.cuando)} · {Math.round(e.puntaje * 100)}%</small>
+                        <small>{lotePorId(e.lote)?.nombre}</small>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </aside>
           </div>
-          {fijo && <Recuadros url={fijo.url} detecciones={fijo.detecciones} lote={lote} />}
           <label className="aviso-camara">
             <input type="checkbox" checked={repasar} onChange={(e) => setRepasar(e.target.checked)} />{' '}
             Buscar comida, latas, cartón y bolsas automáticamente (tarda unos segundos más). La IA puede equivocarse: confirma a simple vista.
