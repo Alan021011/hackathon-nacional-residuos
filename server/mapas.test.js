@@ -52,3 +52,14 @@ test('ubicar resuelve un enlace corto siguiendo la redirección', async () => {
 test('ubicar rechaza consultas vacías', async () => {
   assert.equal((await fetch(`${base}/mapas/ubicar?q=`)).status, 400)
 })
+
+test('un vecino reporta un contenedor lleno: queda sin verificar y con la posición redondeada', async () => {
+  const enviar = (c) => fetch(`${base}/reportes`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(c) })
+  const r = await enviar({ id: 'rep1', tipo: 'contenedor-lleno', lat: -17.784123456, lng: -63.178074, nota: 'Desborda' })
+  assert.equal(r.status, 201)
+  const lista = (await (await fetch(`${base}/reportes`)).json()).reportes
+  assert.equal(lista.length, 1)
+  assert.deepEqual([lista[0].lat, lista[0].estado], [-17.7841, 'sin-verificar'])
+  assert.equal((await enviar({ id: 'rep1', tipo: 'contenedor-lleno', lat: -17.78, lng: -63.17 })).status, 200)
+  assert.equal((await enviar({ id: 'rep2', tipo: 'basural', lat: 40.4, lng: -3.7 })).status, 400)
+})

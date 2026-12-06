@@ -2,7 +2,7 @@ import express from 'express'
 import { CENTRO_DEMO } from './contenedores.js'
 import { buscarDireccion, coordenadasDeTexto, esEnlaceDeMaps, lugaresCerca, resolverEnlace } from './mapas.js'
 import { existsSync } from 'node:fs'
-import { validarDeposito, validarEntrega, validarPunto, validarRecojo, validarRespuesta, validarRevision, validarSolicitud } from './validar.js'
+import { validarDeposito, validarEntrega, validarReporte, validarPunto, validarRecojo, validarRespuesta, validarRevision, validarSolicitud } from './validar.js'
 
 // Canal de eventos (Server-Sent Events): avisa a todos los celulares conectados cuando algo cambia.
 function crearEventos() {
@@ -140,6 +140,15 @@ export function crearApp(db, { estaticos, direcciones = [], red = {} } = {}) {
       console.warn('ubicar:', error.message)
       res.status(502).json({ error: 'No se pudo consultar el buscador de direcciones. Prueba con un enlace o coordenadas.' })
     }
+  })
+
+  app.get('/api/reportes', (req, res) => res.json({ reportes: db.listarReportes() }))
+  app.post('/api/reportes', (req, res) => {
+    const v = validarReporte(req.body)
+    if (!v.ok) return invalido(res, v.errores)
+    const nuevo = db.crearReporte(v.valor)
+    if (nuevo) eventos.emitir('reporte', { ...v.valor, estado: 'sin-verificar' })
+    res.status(nuevo ? 201 : 200).json(v.valor)
   })
 
   app.get('/api/mapas/cerca', async (req, res) => {

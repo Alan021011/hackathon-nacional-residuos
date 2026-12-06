@@ -101,3 +101,17 @@ export function validarEntrega(c) {
   if (!numero(c.kgRechazado, 0, 5000)) e.push('kgRechazado debe estar entre 0 y 5000.')
   return resultado(e, { id: c.id, kgRecibido: c.kgRecibido, kgRechazado: c.kgRechazado })
 }
+
+const TIPOS_REPORTE = ['contenedor-lleno', 'basural', 'no-paso']
+
+// Reporte de un vecino. La posición se guarda redondeada (~10 m) y la nota es opcional y corta.
+export function validarReporte(c) {
+  const e = []
+  if (!c || typeof c !== 'object') return resultado(['Cuerpo vacío.'])
+  if (!ID.test(c.id ?? '')) e.push('id inválido.')
+  if (!TIPOS_REPORTE.includes(c.tipo)) e.push(`tipo debe ser ${TIPOS_REPORTE.join(', ')}.`)
+  if (!numero(c.lat, -23, -9) || !numero(c.lng, -70, -57)) e.push('La ubicación debe estar en Bolivia.')
+  if (c.nota != null && (typeof c.nota !== 'string' || c.nota.length > 200)) e.push('La nota admite hasta 200 caracteres.')
+  const redondear = (v) => Math.round(v * 1e4) / 1e4
+  return resultado(e, { id: c.id, tipo: c.tipo, lat: redondear(c.lat), lng: redondear(c.lng), nota: c.nota?.trim() || null })
+}
