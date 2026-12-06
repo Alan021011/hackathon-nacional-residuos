@@ -10,13 +10,10 @@ import { useSincronizado } from './datos/useSincronizado.js'
 import EstadoConexion from './components/EstadoConexion.jsx'
 import { RECOLECTORES } from './data/recolectores.js'
 
-// El tablero trae su propio motor de mapas: se carga solo al abrirlo.
-const VistaRutas = lazy(() => import('./views/VistaRutas.jsx'))
 const VistaPanel = lazy(() => import('./views/VistaPanel.jsx'))
 
 const VISTAS = [
   ['mapa', 'Mapa'],
-  ['rutas', 'Rutas'],
   ['detector', 'Detector'],
   ['camara', 'Cámara'],
   ['panel', 'En vivo'],
@@ -122,12 +119,6 @@ export default function App() {
           {datos.aviso} <button type="button" onClick={datos.cerrarAviso}>Cerrar</button>
         </p>
       )}
-      {vista === 'rutas' && (
-        <Suspense fallback={<p className="vista">Cargando rutas…</p>}>
-          <VistaRutas munis={munis} ir={ir} />
-        </Suspense>
-      )}
-
       {vista === 'mapa' && (
         <VistaMapa deptos={deptos} munis={munis} error={error} catalogo={catalogo} inicio={inicio} onPedir={pedir} ir={ir} />
       )}

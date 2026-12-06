@@ -629,25 +629,6 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .foto { display: grid; place-items: center; height: 64px; margin-top: 6px; border-radius: 10px; background: #dcfce7; font-size: 30px; }
 .ruta { display: inline-block; margin-top: 8px; color: var(--ink); font-weight: 700; font-size: 14px; }
 
-.leyenda-rutas {
-  position: absolute;
-  z-index: 500;
-  right: 58px;
-  bottom: 16px;
-  display: grid;
-  gap: 4px;
-  padding: 8px 10px;
-  background: rgba(255, 250, 242, 0.94);
-  border: 1px solid #1c1612;
-  border-radius: 12px;
-  font-size: 12px;
-  font-weight: 650;
-}
-.leyenda-rutas strong { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
-.leyenda-rutas span { display: flex; align-items: center; gap: 6px; }
-.leyenda-rutas i { width: 14px; height: 4px; border-radius: 99px; }
-.camion-icon { background: transparent !important; border: 0 !important; }
-.camion { width: 30px; height: 30px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45)); }
 .pin.planta { background: #0e8f4b; color: #fff; justify-content: center; --tinta: #fff; }
 .pin.planta.activo { background: var(--ink); }
 
@@ -752,21 +733,6 @@ html, body, #root, .pagina { background: var(--bosque); }
 .recuadro span { position: absolute; left: -3px; top: -3px; padding: 1px 6px; background: var(--tono); color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .es-permitido { --tono: #0e8f4b; }
 .es-no-permitido { --tono: #c2410c; }
-/* Registro de objetos que entraron, al lado del video */
-.video-registro { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; align-items: start; }
-.registro { display: flex; flex-direction: column; max-height: calc(100vh - 330px); min-height: 220px; padding: 8px; border-radius: 12px; background: #f3f7f4; }
-.registro-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.registro-cabecera h3 { margin: 0; font-size: 16px; }
-.registro-cabecera .secundario { padding: 2px 10px; font-size: 12px; }
-.registro-vacio { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
-.registro ul { flex: 1; margin: 8px 0 0; padding: 0; overflow-y: auto; list-style: none; display: grid; gap: 6px; align-content: start; }
-.registro li { display: flex; gap: 10px; padding: 6px; border-radius: 10px; background: #fff; border-left: 5px solid var(--tono); }
-.registro li img { flex: none; width: 140px; height: 140px; object-fit: cover; border-radius: 8px; background: #ddd; }
-.registro li div { display: flex; flex-direction: column; justify-content: center; min-width: 0; gap: 3px; }
-.registro li strong { font-size: 16px; line-height: 1.2; }
-.registro li small { color: var(--muted); font-size: 13px; }
-.sello-registro { align-self: flex-start; padding: 1px 10px; border-radius: 999px; background: var(--tono); color: #fff; font-size: 13px; font-weight: 700; }
-@media (max-width: 900px) { .video-registro { grid-template-columns: 1fr; } .registro { max-height: 280px; } }
 .es-peligroso { --tono: #b91c1c; }
 .es-dudoso { --tono: #a16207; }
 .recuadro.es-dudoso { border-style: dashed; }
@@ -786,6 +752,21 @@ html, body, #root, .pagina { background: var(--bosque); }
 .panel-estado .publicar { margin: 0; padding: 6px 14px; }
 .vista-panel .veredicto { margin: 8px 0; padding: 7px 10px; font-size: 14px; }
 .vista-panel .aviso-camara { display: block; margin-top: 6px; font-size: 12px; }
+/* Registro de objetos que entraron, al lado del video */
+.video-registro { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; align-items: start; }
+.registro { display: flex; flex-direction: column; max-height: calc(100vh - 330px); min-height: 220px; padding: 8px; border-radius: 12px; background: #f3f7f4; }
+.registro-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.registro-cabecera h3 { margin: 0; font-size: 16px; }
+.registro-cabecera .secundario { padding: 2px 10px; font-size: 12px; }
+.registro-vacio { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+.registro ul { flex: 1; margin: 8px 0 0; padding: 0; overflow-y: auto; list-style: none; display: grid; gap: 6px; align-content: start; }
+.registro li { display: flex; gap: 10px; padding: 6px; border-radius: 10px; background: #fff; border-left: 5px solid var(--tono); }
+.registro li img { flex: none; width: 140px; height: 140px; object-fit: cover; border-radius: 8px; background: #ddd; }
+.registro li div { display: flex; flex-direction: column; justify-content: center; min-width: 0; gap: 3px; }
+.registro li strong { font-size: 16px; line-height: 1.2; }
+.registro li small { color: var(--muted); font-size: 13px; }
+.sello-registro { align-self: flex-start; padding: 1px 10px; border-radius: 999px; background: var(--tono); color: #fff; font-size: 13px; font-weight: 700; }
+@media (max-width: 900px) { .video-registro { grid-template-columns: 1fr; } .registro { max-height: 280px; } }
 .enlace-celular h3 { margin: 0 0 6px; font-size: 15px; }
 .enlace-celular .secundario { margin-top: 6px; font-size: 13px; }
 /* El video entra entero en la pantalla, también si el celular está en vertical. */

@@ -11,8 +11,6 @@ import {
 } from 'react-leaflet'
 import L from 'leaflet'
 import { MATERIALES, mejorPrecio } from '../data/recolectores.js'
-import Carros, { LeyendaRutas } from './Carros.jsx'
-import { RUTAS_COCHABAMBA } from '../data/rutasCochabamba.js'
 
 const TINTA = Object.fromEntries(MATERIALES.map((m) => [m.id, m.tinta]))
 
@@ -55,7 +53,6 @@ export default function BoliviaMap({
 }) {
   const [zoom, setZoom] = useState(6)
   const detalle = Boolean(depto) && zoom >= ZOOM_DETALLE
-  const rutas = depto === 'Cochabamba' && detalle
 
   const conteo = useMemo(() => {
     const map = {}
@@ -94,7 +91,6 @@ export default function BoliviaMap({
   )
 
   return (
-    <>
     <MapContainer
       center={[-16.7, -64.6]}
       zoom={6}
@@ -108,7 +104,7 @@ export default function BoliviaMap({
       maxBoundsViscosity={0.85}
       className="mapa"
     >
-      {detalle && (
+      {depto && (
         <TileLayer
           url={TILES}
           attribution='&copy; colaboradores de OpenStreetMap · Límites: lab-tecnosocial, uso referencial'
@@ -162,7 +158,7 @@ export default function BoliviaMap({
         <GeoJSON
           key={`${depto}-${zona ?? ''}-${palabra[0]}-${puntos.length}-${detalle}`}
           data={munisDepto}
-          style={(feature) => estiloMuni(feature.properties.nombre_mun, zona, conteo, detalle)}
+          style={(feature) => estiloMuni(feature.properties.nombre_mun, zona, conteo, true)}
           onEachFeature={(feature, layer) => {
             const nombre = feature.properties.nombre_mun
             const n = conteo[nombre] || 0
@@ -172,11 +168,11 @@ export default function BoliviaMap({
             layer.bindTooltip(texto, { sticky: true, className: 'tip-muni' })
             layer.on({
               mouseover: () => {
-                layer.setStyle({ ...estiloMuni(nombre, zona, conteo, detalle), fillColor: '#c4f542', weight: 2.2 })
+                layer.setStyle({ ...estiloMuni(nombre, zona, conteo, true), fillColor: '#c4f542', weight: 2.2 })
                 onHoverZona(nombre)
               },
               mouseout: () => {
-                layer.setStyle(estiloMuni(nombre, zona, conteo, detalle))
+                layer.setStyle(estiloMuni(nombre, zona, conteo, true))
                 onHoverZona(null)
               },
               click: () => onZona(nombre),
@@ -187,11 +183,8 @@ export default function BoliviaMap({
 
       {detalle && <Mascara key={depto} deptos={deptos} depto={depto} />}
 
-      <Carros activo={rutas} />
       {marcadores}
     </MapContainer>
-    {rutas && <LeyendaRutas />}
-    </>
   )
 }
 
@@ -286,11 +279,6 @@ function Encuadre({ depto, deptos, munisDepto, puntos, zona, selectedId, cerca }
     }
     if ((zona || cerca) && puntos.length) {
       volar(L.latLngBounds(puntos.map((p) => [p.lat, p.lng])).pad(0.2), 13)
-      return
-    }
-    if (depto === 'Cochabamba' && !zona && !selectedId && !cerca) {
-      const eje = RUTAS_COCHABAMBA.flatMap((ruta) => ruta.puntos)
-      volar(L.latLngBounds(eje).pad(0.12), 12)
       return
     }
     if (!munisDepto) return

@@ -10,7 +10,6 @@ const TODOS = new Set(MATERIALES.map((m) => m.id))
 const CAPAS = {
   todos: { titulo: 'Todos', palabra: ['punto', 'puntos'] },
   recolectores: { titulo: 'Recolectores', palabra: ['recolector', 'recolectores'] },
-  plantas: { titulo: 'Plantas', tipo: 'planta', palabra: ['planta', 'plantas'] },
   cajas: { titulo: 'Cajas', tipo: 'caja', palabra: ['caja', 'cajas'] },
 }
 
@@ -37,13 +36,13 @@ export default function VistaMapa({ deptos, munis, error, catalogo, inicio, onPe
   const enDepto = useMemo(() => {
     const sinFiltro = activos.size === TODOS.size
     const recolectores = catalogo.filter((r) => compraAlguno(r, activos))
-    const sitios = SITIOS.filter((p) => sinFiltro || p.recibe.some((m) => activos.has(m)))
+    const sitios = SITIOS.filter((p) => p.tipo !== 'planta' && (sinFiltro || p.recibe.some((m) => activos.has(m))))
     const lista =
       capa === 'recolectores'
         ? recolectores
         : capa === 'todos'
           ? [...sitios, ...recolectores]
-          : sitios.filter((p) => p.tipo === CAPAS[capa].tipo)
+          : sitios.filter((p) => p.tipo === CAPAS[capa]?.tipo)
     return lista.filter((r) => r.departamento === depto)
   }, [catalogo, depto, activos, capa])
 
@@ -87,12 +86,11 @@ export default function VistaMapa({ deptos, munis, error, catalogo, inicio, onPe
     setSelectedId(null)
   }
 
-  const { palabra } = CAPAS[capa]
+  const { palabra } = CAPAS[capa] ?? CAPAS.todos
   const cuenta = (n) => `${n} ${palabra[n === 1 ? 0 : 1]}`
 
   function pista() {
-    if (!enDepto.length && depto !== 'Cochabamba') return 'Todavía no hay puntos cargados.'
-    if (!zona && depto === 'Cochabamba') return `${cuenta(enDepto.length)}. Acércate: salen los carros basureros.`
+    if (!enDepto.length) return 'Todavía no hay puntos cargados.'
     if (!zona) return `${cuenta(enDepto.length)}. Toca una zona.`
     const n = visibles.length
     return n ? `${cuenta(n)} en esta zona.` : 'En esta zona todavía no hay puntos.'
@@ -133,7 +131,7 @@ export default function VistaMapa({ deptos, munis, error, catalogo, inicio, onPe
               <h1>¿Dónde va tu material?</h1>
               <ol className="steps">
                 <li><span>01</span>Toca tu departamento. Empezamos por Cochabamba.</li>
-                <li><span>02</span>Elige recolectores o plantas de reciclaje.</li>
+                <li><span>02</span>Elige una zona y mira los recolectores.</li>
                 <li><span>03</span>Mira quién recibe, a cuánto y si pasa a recoger.</li>
               </ol>
               <button type="button" className="publicar" onClick={() => entrar('Cochabamba')}>
@@ -198,7 +196,7 @@ export default function VistaMapa({ deptos, munis, error, catalogo, inicio, onPe
           {seleccionado && <Ficha punto={seleccionado} onClose={() => setSelectedId(null)} onPedir={onPedir} />}
 
           <p className="nota">
-            Puntos de muestra: tiendas, plantas, cajas, horarios y precios no son reales. Límites de referencia.
+            Puntos de muestra: tiendas, cajas, horarios y precios no son reales. Límites de referencia.
           </p>
         </aside>
       </div>
