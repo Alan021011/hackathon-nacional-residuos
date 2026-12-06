@@ -10,6 +10,7 @@
     "build": "vite build",
     "start": "node --disable-warning=ExperimentalWarning server/index.js",
     "panel": "vite build && node server/panel.js",
+    "escaner": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/escaner.ps1",
     "test": "node --test --test-timeout=10000 --disable-warning=ExperimentalWarning \"server/*.test.js\" \"src/**/*.test.js\"",
     "preview": "vite preview"
   },
