@@ -42,6 +42,9 @@ export default function VistaPanel() {
   const [sala] = useState(salaGuardada)
   const [enlace, setEnlace] = useState('')
   const [qr, setQr] = useState('')
+  const [sinEnlace, setSinEnlace] = useState(false) // no se encontró el enlace público (todavía)
+  const [manual, setManual] = useState('') // enlace https pegado a mano
+  const [errorEnlace, setErrorEnlace] = useState('')
   const [loteId, setLoteId] = useState(LOTES[0].id)
   const [hayImagen, setHayImagen] = useState(false)
   const [fluidez, setFluidez] = useState(0) // imágenes de video por segundo; 0 = sin señal
@@ -75,26 +78,46 @@ export default function VistaPanel() {
   const pausado = useRef(false)
   pausado.current = detalle !== null
 
+  async function armarQr(base) {
+    const completo = `${base.replace(/\/+$/, '')}/#celular=${sala}`
+    setQr(await QRCode.toDataURL(completo, { width: 440, margin: 1 }))
+    setEnlace(completo)
+  }
+
+  // Busca el enlace público hasta encontrarlo: el túnel puede tardar unos segundos en estar listo.
   useEffect(() => {
     let vigente = true
     async function buscar() {
       const local = ['localhost', '127.0.0.1'].includes(location.hostname)
-      let base = local ? '' : location.origin
-      try {
-        const r = await fetch('/api/enlace')
-        base = (await r.json()).url || base
-      } catch {
-        // Sin servidor del panel: se usa la dirección actual si no es local.
+      while (vigente) {
+        let base = local ? '' : location.origin
+        try {
+          const r = await fetch('/api/enlace')
+          base = (await r.json()).url || base
+        } catch {
+          // Sin servidor del panel: se usa la dirección actual si no es local.
+        }
+        if (!vigente) return
+        if (base) {
+          setSinEnlace(false)
+          return armarQr(base)
+        }
+        setSinEnlace(true)
+        await pausa(3000)
       }
-      if (!vigente) return
-      if (!base) return setError('No encontré el enlace público. Enciende el túnel y recarga esta página.')
-      const completo = `${base}/#celular=${sala}`
-      setEnlace(completo)
-      setQr(await QRCode.toDataURL(completo, { width: 440, margin: 1 }))
     }
     buscar()
     return () => { vigente = false }
   }, [sala])
+
+  function usarEnlaceManual(e) {
+    e.preventDefault()
+    const texto = manual.trim()
+    if (!/^https:\/\/[^\s/]+\.[^\s/]+/i.test(texto)) return setErrorEnlace('Pega un enlace que empiece con https://')
+    setErrorEnlace('')
+    setSinEnlace(false)
+    armarQr(new URL(texto).origin)
+  }
 
   // La proporción de la imagen ajusta su tamaño sin deformar los recuadros.
   const proporcion = (ancho, alto) => lienzo.current?.closest('.tarjeta').style.setProperty('--proporcion', ancho / alto)
@@ -312,6 +335,17 @@ export default function VistaPanel() {
         <div className="tarjeta enlace-celular">
           <h3>Conecta el celular</h3>
           {qr ? <img className="qr" src={qr} alt="Código QR para abrir la cámara en el celular" /> : <p>Buscando el enlace…</p>}
+          {sinEnlace && !qr && (
+            <form className="enlace-manual" onSubmit={usarEnlaceManual}>
+              <p>
+                Aún no hay enlace público. Enciende el túnel con <code>npm run escaner</code> (sigo buscando solo).
+                Si ya tienes un enlace https, pégalo aquí:
+              </p>
+              <input type="url" value={manual} onChange={(e) => setManual(e.target.value)} placeholder="https://…trycloudflare.com" aria-label="Enlace público https" />
+              <button type="submit" className="secundario">Crear QR</button>
+              {errorEnlace && <p className="alerta" role="alert">{errorEnlace}</p>}
+            </form>
+          )}
           {enlace && (
             <button type="button" className="secundario" title={enlace} onClick={() => navigator.clipboard?.writeText(enlace)}>Copiar enlace</button>
           )}

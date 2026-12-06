@@ -3,6 +3,7 @@ import { CENTRO_DEMO } from './contenedores.js'
 import { buscarDireccion, coordenadasDeTexto, esEnlaceDeMaps, lugaresCerca, resolverEnlace } from './mapas.js'
 import { existsSync } from 'node:fs'
 import { crearRele } from './camara.js'
+import { rutaEnlace } from './enlace.js'
 import { validarDeposito, validarEntrega, validarReporte, validarPunto, validarRecojo, validarRespuesta, validarRevision, validarSolicitud } from './validar.js'
 
 // Canal de eventos (Server-Sent Events): avisa a todos los celulares conectados cuando algo cambia.
@@ -35,6 +36,7 @@ export function crearApp(db, { estaticos, direcciones = [], red = {} } = {}) {
   const app = express()
   const eventos = crearEventos()
   app.use(crearRele())
+  app.get('/api/enlace', rutaEnlace()) // enlace público del túnel, para el QR del panel
   app.use(express.json({ limit: '20kb' }))
 
   const invalido = (res, errores) => res.status(400).json({ error: 'Datos inválidos.', errores })

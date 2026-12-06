@@ -9,6 +9,8 @@ export default defineConfig({
   server: {
     port: puertoWeb,
     host: true,
+    // Permite entrar por el enlace público del túnel (trycloudflare.com) en desarrollo.
+    allowedHosts: true,
     // En desarrollo, la API corre aparte (npm run dev levanta las dos).
     proxy: { '/api': api },
   },

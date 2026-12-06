@@ -769,6 +769,8 @@ html, body, #root, .pagina { background: var(--bosque); }
 @media (max-width: 900px) { .video-registro { grid-template-columns: 1fr; } .registro { max-height: 280px; } }
 .enlace-celular h3 { margin: 0 0 6px; font-size: 15px; }
 .enlace-celular .secundario { margin-top: 6px; font-size: 13px; }
+.enlace-manual p { margin: 6px 0; font-size: 12px; }
+.enlace-manual input { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid rgba(12, 42, 27, 0.25); border-radius: 8px; font-size: 12px; }
 /* El video entra entero en la pantalla, también si el celular está en vertical. */
 .vista-panel .lienzo { --alto: clamp(220px, calc(100vh - 330px), 460px); width: min(100%, calc(var(--alto) * var(--proporcion, 0.5625))); margin: 0 auto; }
 .vista-panel .lienzo video, .vista-panel .lienzo canvas, .vista-panel .lienzo img { display: block; width: 100%; height: auto; }

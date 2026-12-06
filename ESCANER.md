@@ -38,6 +38,7 @@ Para probar **solo en la compu**, sin celular y sin cloudflared: `npm run escane
 
 | Problema | Qué hacer |
 |---|---|
+| **No aparece el código QR** | El QR sale cuando hay un enlace público. Arranca con `npm run escaner` (crea el túnel y deja el enlace listo). Si lo arrancaste con `npm run dev` o `npm start`, enciende el túnel aparte (`cloudflared tunnel --url http://127.0.0.1:3001`; en dev, al puerto 5173). El panel sigue buscando solo cada 3 segundos. Si ya tienes el enlace https, **pégalo en el cuadro "Crear QR"** del panel. |
 | "Cloudflare no creó el enlace" (error 429) | Espera un minuto y repite. Es un límite de los enlaces gratuitos. |
 | El enlace deja de abrir en el celular | El enlace gratuito se cae a veces. Cierra con Ctrl+C y vuelve a correr `npm run escaner`; el QR nuevo trae un enlace nuevo. |
 | El celular dice "Sin conexión con la compu" | Recarga el panel y vuelve a escanear el QR. |
