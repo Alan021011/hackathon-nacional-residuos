@@ -10,6 +10,8 @@ export const VERIFICACION = {
   ciclo: { texto: 'Red CICLO en vivo', ayuda: 'Contenedor de CICLO: el estado llega en vivo.' },
   ejemplo: { texto: 'Ejemplo', ayuda: 'Dato de ejemplo para la demo. No es el servicio real.' },
   'sin-datos': { texto: 'Sin datos', ayuda: 'Todavía no tenemos información de esta zona.' },
+  'sin-verificar': { texto: 'Sin verificar', ayuda: 'Lo informó un vecino; todavía nadie lo revisó.' },
+  simulado: { texto: 'Simulado', ayuda: 'Camión de ejemplo: su posición se calcula con el horario de la ruta. No es GPS.' },
 }
 
 const RADIO_TIERRA_M = 6371000

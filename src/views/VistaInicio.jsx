@@ -2,8 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import L from 'leaflet'
 import Icono from '../components/Icono.jsx'
 import { useContenedores } from '../datos/useContenedores.js'
-import { CAPAS, GUIA, LUGARES, ZONAS_CBBA } from '../data/catalogo.js'
-import { MODALIDAD, VERIFICACION, cercanos, distanciaTexto, servicioEn, unir } from '../lib/servicios.js'
+import { CAPAS, GUIA, LUGARES, RUTAS_SCZ, ZONAS_CBBA } from '../data/catalogo.js'
+import { MODALIDAD, VERIFICACION, cercanos, distanciaTexto, metros, servicioEn, unir } from '../lib/servicios.js'
+import { diasTexto, estadoRuta, llegada, prepararRuta } from '../lib/camiones.js'
+import { nuevoId } from '../datos/sincronizacion.js'
 import './inicio.css'
 
 const EJEMPLOS = [
@@ -15,6 +17,43 @@ const NOMBRE_MATERIAL = {
   pilas: 'pilas', aceite: 'aceite usado', voluminosos: 'poda, escombros y voluminosos', basura: 'basura común',
 }
 const capaDe = (id) => CAPAS.find((c) => c.id === id)
+const RUTAS = RUTAS_SCZ.rutas.map(prepararRuta)
+const REPORTE = { 'contenedor-lleno': 'Contenedor lleno', basural: 'Basural o acumulación', 'no-paso': 'El camión no pasó' }
+
+// Reloj de la demo: la hora real o una hora elegida, opcionalmente acelerada para ver avanzar a los camiones.
+const HORAS_DEMO = [
+  { id: 'ahora', texto: 'Ahora' },
+  { id: '1-09:30', texto: 'Lunes 09:30 (turno de día)' },
+  { id: '1-20:15', texto: 'Lunes 20:15 (turno de noche)' },
+]
+function useReloj(modo, factor) {
+  const [ahora, setAhora] = useState(() => new Date())
+  useEffect(() => {
+    const real = Date.now()
+    let base = real
+    if (modo !== 'ahora') {
+      // "1-09:30": el próximo lunes (o hoy, si es lunes) a las 09:30.
+      const [dia, hhmm] = modo.split('-')
+      const [h, m] = hhmm.split(':').map(Number)
+      const d = new Date()
+      d.setDate(d.getDate() + ((Number(dia) - d.getDay() + 7) % 7))
+      d.setHours(h, m, 0, 0)
+      base = d.getTime()
+    }
+    const tic = () => setAhora(new Date(base + (Date.now() - real) * factor))
+    tic()
+    const id = setInterval(tic, factor > 1 ? 500 : 5000)
+    return () => clearInterval(id)
+  }, [modo, factor])
+  return ahora
+}
+
+const textoLlegada = (l) =>
+  l.tipo === 'en-camino' ? `En camino: llega en unos ${l.enMin} min (≈ ${l.hora})`
+  : l.tipo === 'hoy' ? `Hoy a las ${l.hora} aprox.`
+  : l.tipo === 'ya-paso' ? `Ya pasó hoy, cerca de las ${l.hora}`
+  : `Próxima pasada: ${l.dia} a las ${l.hora} aprox.`
+const ORDEN_LLEGADA = { 'en-camino': 0, hoy: 1, 'ya-paso': 2, proximo: 3 }
 
 function Etiqueta({ nivel }) {
   const v = VERIFICACION[nivel] ?? VERIFICACION['sin-datos']
@@ -57,10 +96,12 @@ function popup(l) {
   return div
 }
 
-function MapaPublico({ lugares, punto, capas, foco }) {
+function MapaPublico({ lugares, punto, capas, foco, camiones }) {
   const caja = useRef(null)
   const mapa = useRef(null)
   const grupo = useRef(null)
+  const grupoRutas = useRef(null)
+  const marcasCamion = useRef(new Map())
   const marcaPunto = useRef(null)
   const marcadores = useRef(new Map())
 
@@ -70,9 +111,55 @@ function MapaPublico({ lugares, punto, capas, foco }) {
       maxZoom: 19,
       attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(mapa.current)
+    grupoRutas.current = L.layerGroup().addTo(mapa.current)
     grupo.current = L.layerGroup().addTo(mapa.current)
     return () => mapa.current.remove()
   }, [])
+
+  // Recorridos de ejemplo: línea continua si el camión está trabajando, punteada si no.
+  const activas = camiones.map((c) => c.ruta.id).join(',')
+  useEffect(() => {
+    grupoRutas.current.clearLayers()
+    if (!capas.has('camion')) return
+    for (const r of RUTAS) {
+      const trabajando = activas.split(',').includes(r.id)
+      L.polyline(r.linea.map(([lng, lat]) => [lat, lng]), {
+        color: r.color, weight: trabajando ? 4 : 3, opacity: trabajando ? 0.85 : 0.45, dashArray: trabajando ? null : '6 8',
+      })
+        .bindTooltip(`${r.id} · ${r.nombre} · ${diasTexto(r.dias)} ${r.inicio}–${r.fin} (ejemplo)`, { sticky: true })
+        .addTo(grupoRutas.current)
+    }
+  }, [capas, activas])
+
+  // Camiones simulados: se mueven sin redibujar el resto del mapa.
+  useEffect(() => {
+    const vivos = new Set()
+    if (capas.has('camion')) {
+      for (const c of camiones) {
+        vivos.add(c.ruta.id)
+        const pos = [c.lngLat[1], c.lngLat[0]]
+        let m = marcasCamion.current.get(c.ruta.id)
+        if (!m) {
+          m = L.marker(pos, {
+            icon: L.divIcon({
+              className: 'cm-camion',
+              html: `<span style="background:${c.ruta.color}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg></span><small>${c.ruta.id}</small>`,
+              iconSize: [44, 44],
+            }),
+            title: `Camión ${c.ruta.id} (simulado)`,
+            zIndexOffset: 500,
+          }).bindPopup(`<div class="popup-ciclo"><small>Camión simulado</small><br><b>${c.ruta.id} · ${c.ruta.nombre}</b><br>${c.ruta.vehiculo}<br>${diasTexto(c.ruta.dias)}, ${c.ruta.inicio} a ${c.ruta.fin}<br><span class="popup-sello">Simulado</span> <span class="popup-fuente">La posición se calcula con el horario; no es GPS.</span></div>`)
+          m.addTo(mapa.current)
+          marcasCamion.current.set(c.ruta.id, m)
+        } else m.setLatLng(pos)
+      }
+    }
+    for (const [id, m] of marcasCamion.current) {
+      if (vivos.has(id)) continue
+      m.remove()
+      marcasCamion.current.delete(id)
+    }
+  }, [camiones, capas])
 
   useEffect(() => {
     grupo.current.clearLayers()
@@ -162,8 +249,62 @@ export default function VistaInicio({ ir }) {
   const [material, setMaterial] = useState(null)
   const [foco, setFoco] = useState(null)
   const resultados = useRef(null)
+  const [modoHora, setModoHora] = useState('ahora')
+  const [rapido, setRapido] = useState(false)
+  const ahora = useReloj(modoHora, rapido ? 30 : 1)
+  const [reportes, setReportes] = useState([])
+  const [tipoReporte, setTipoReporte] = useState(null)
+  const [notaReporte, setNotaReporte] = useState('')
+  const [avisoReporte, setAvisoReporte] = useState('')
 
-  const lugares = useMemo(() => unir(lugaresCiclo(panel), LUGARES, enLinea), [panel, enLinea])
+  useEffect(() => {
+    fetch('/api/reportes').then((r) => r.json()).then((j) => setReportes(j.reportes)).catch(() => {})
+    const fuente = new EventSource('/api/eventos')
+    fuente.addEventListener('reporte', (e) => {
+      const r = JSON.parse(e.data)
+      setReportes((antes) => (antes.some((x) => x.id === r.id) ? antes : [r, ...antes]))
+    })
+    return () => fuente.close()
+  }, [])
+
+  const camiones = useMemo(() => RUTAS.map((r) => ({ ruta: r, ...estadoRuta(r, ahora) })).filter((c) => c.activa), [ahora])
+  const llegadas = useMemo(
+    () => (punto ? RUTAS.map((r) => llegada(r, punto, ahora)).filter(Boolean).sort((a, b) => ORDEN_LLEGADA[a.tipo] - ORDEN_LLEGADA[b.tipo] || (a.enMin ?? 0) - (b.enMin ?? 0)) : []),
+    [punto, ahora],
+  )
+  const camionesCerca = useMemo(
+    () => (punto ? camiones.map((c) => ({ ...c, distancia: metros(punto, { lat: c.lngLat[1], lng: c.lngLat[0] }) })).filter((c) => c.distancia < 6000).sort((a, b) => a.distancia - b.distancia).slice(0, 3) : []),
+    [punto, camiones],
+  )
+  const lugaresReporte = useMemo(
+    () => reportes.map((r) => ({
+      id: `rep-${r.id}`, tipo: 'reporte', nombre: REPORTE[r.tipo] ?? 'Reporte', lat: r.lat, lng: r.lng, referencia: r.nota,
+      horario: null, fuente: `Reporte de un vecino · ${new Date(r.creado ?? Date.now()).toLocaleString('es-BO', { dateStyle: 'short', timeStyle: 'short' })}`,
+      verificacion: 'sin-verificar',
+    })),
+    [reportes],
+  )
+
+  async function enviarReporte() {
+    if (!punto || !tipoReporte) return
+    try {
+      const r = await fetch('/api/reportes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: nuevoId('rep'), tipo: tipoReporte, lat: punto.lat, lng: punto.lng, nota: notaReporte || null }),
+      })
+      const json = await r.json()
+      if (!r.ok) throw new Error(json.errores?.join(' ') || json.error)
+      setReportes((antes) => (antes.some((x) => x.id === json.id) ? antes : [{ ...json, creado: new Date().toISOString() }, ...antes]))
+      setAvisoReporte('Gracias. Tu reporte quedó en el mapa como "sin verificar" hasta que alguien lo revise.')
+      setTipoReporte(null)
+      setNotaReporte('')
+    } catch (e) {
+      setAvisoReporte(e.message || 'No se pudo enviar el reporte.')
+    }
+  }
+
+  const lugares = useMemo(() => [...unir(lugaresCiclo(panel), LUGARES, enLinea), ...lugaresReporte], [panel, enLinea, lugaresReporte])
   const servicio = useMemo(() => (punto ? servicioEn(punto, { zonasCbba: ZONAS_CBBA }) : null), [punto])
   const contenedoresCerca = useMemo(() => (punto ? cercanos(punto, lugares, { tipos: ['ciclo', 'contenedor'], max: 3, radioM: 3000 }) : []), [punto, lugares])
   const reciclajeCerca = useMemo(() => (punto ? cercanos(punto, lugares, { tipos: ['reciclaje', 'punto-limpio', 'compost'], max: 4 }).filter((l) => !l.soloPrograma) : []), [punto, lugares])
@@ -335,30 +476,36 @@ export default function VistaInicio({ ir }) {
 
               <div className="tarjeta-zona">
                 <div className="servicio-encabezado">
-                  <h4><Icono nombre="camion" /> Camiones</h4>
+                  <h4><Icono nombre="camion" /> Camiones que pasan por aquí</h4>
+                  <Etiqueta nivel="simulado" />
                 </div>
-                <ul className="camiones">
-                  <li>
-                    <span className="estado-gps estado-sin">Sin datos</span>
-                    <span>Camiones municipales: no hay GPS público. Te mostramos el horario programado, no un camión en el mapa.</span>
-                  </li>
-                  <li>
-                    {rutaCiclo.length > 0 && servicio.municipio !== 'Santa Cruz de la Sierra' ? (
-                      <>
-                        <span className="estado-gps estado-programado">Programado</span>
+                {llegadas.length === 0 ? (
+                  <p className="tenue">Ninguna ruta de ejemplo pasa a menos de 450 m de este punto.</p>
+                ) : (
+                  <ul className="llegadas">
+                    {llegadas.slice(0, 3).map((l) => (
+                      <li key={l.ruta.id} className={`llegada-${l.tipo}`}>
+                        <span className="ruta-color" style={{ background: l.ruta.color }} aria-hidden="true" />
                         <span>
-                          Ruta CICLO de hoy con {rutaCiclo.length} {rutaCiclo.length === 1 ? 'parada' : 'paradas'}.{' '}
-                          <button type="button" className="enlace" onClick={() => ir('operador')}>Ver la ruta</button>
+                          <b>{textoLlegada(l)}</b>
+                          <small>
+                            {l.ruta.id} · {l.ruta.nombre} · {l.ruta.vehiculo} · {diasTexto(l.ruta.dias)}, {l.ruta.inicio} a {l.ruta.fin}
+                            {l.ruta.modalidad === 'contenedores' ? ' · vacía contenedores comunitarios' : ''}
+                          </small>
                         </span>
-                      </>
-                    ) : (
-                      <>
-                        <span className="estado-gps estado-sin">Sin datos</span>
-                        <span>No hay camiones CICLO en esta zona todavía. Cuando los haya, se verán en vivo con su GPS.</span>
-                      </>
-                    )}
-                  </li>
-                </ul>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {camionesCerca.length > 0 && (
+                  <p className="tenue">
+                    Trabajando cerca ahora: {camionesCerca.map((c) => `${c.ruta.id} a ${distanciaTexto(c.distancia)}`).join(' · ')}.
+                  </p>
+                )}
+                <p className="nota-dato">
+                  Rutas, días y horarios <b>de ejemplo</b> para la demo. La posición del camión se calcula con su horario: no es GPS.
+                  Con un convenio con el operador, aquí se vería su posición real.
+                </p>
               </div>
 
               <ListaCercanos titulo="Contenedores cerca" lugares={contenedoresCerca} alEnfocar={enfocar} vacio="No tenemos contenedores registrados a menos de 3 km. Si conoces uno, se puede agregar en OpenStreetMap." />
@@ -374,12 +521,43 @@ export default function VistaInicio({ ir }) {
                   <Fuente fuente="EMACRUZ" fecha="2026-12" />
                 </details>
               )}
+              <div className="tarjeta-zona">
+                <h4><Icono nombre="reclamo" /> ¿Algún problema aquí?</h4>
+                <div className="reporte-opciones" role="group" aria-label="Tipo de problema">
+                  {Object.entries(REPORTE).map(([id, texto]) => (
+                    <button key={id} type="button" className="chip" aria-pressed={tipoReporte === id} onClick={() => { setTipoReporte(id); setAvisoReporte('') }}>
+                      {texto}
+                    </button>
+                  ))}
+                </div>
+                {tipoReporte && (
+                  <form className="reporte-form" onSubmit={(e) => { e.preventDefault(); enviarReporte() }}>
+                    <label htmlFor="nota-reporte">Detalle (opcional)</label>
+                    <input id="nota-reporte" maxLength={200} value={notaReporte} onChange={(e) => setNotaReporte(e.target.value)} placeholder="Ej.: desborda desde ayer" />
+                    <button type="submit" className="boton-primario">Enviar reporte</button>
+                  </form>
+                )}
+                {avisoReporte && <p className="ayuda" role="status">{avisoReporte}</p>}
+                <p className="ayuda">Se guarda la ubicación de la búsqueda, sin datos personales.</p>
+              </div>
               {avisoOsm && <p className="nota-dato">{avisoOsm}</p>}
             </>
           )}
         </div>
 
         <div className="zona-mapa" id="mapa-publico">
+          <div className="reloj" role="group" aria-label="Hora de la demo">
+            <label htmlFor="hora-demo">Hora de la demo</label>
+            <select id="hora-demo" value={modoHora} onChange={(e) => setModoHora(e.target.value)}>
+              {HORAS_DEMO.map((h) => <option key={h.id} value={h.id}>{h.texto}</option>)}
+            </select>
+            <label className="capa">
+              <input type="checkbox" checked={rapido} onChange={(e) => setRapido(e.target.checked)} /> Acelerar ×30
+            </label>
+            <span className="reloj-hora" aria-live="off">
+              {ahora.toLocaleDateString('es-BO', { weekday: 'long' })} {ahora.toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' })} · {camiones.length} {camiones.length === 1 ? 'camión' : 'camiones'} en servicio
+            </span>
+          </div>
           <fieldset className="capas">
             <legend>Capas del mapa</legend>
             {CAPAS.map((c) => (
@@ -390,7 +568,7 @@ export default function VistaInicio({ ir }) {
               </label>
             ))}
           </fieldset>
-          <MapaPublico lugares={lugares} punto={punto} capas={capas} foco={foco} />
+          <MapaPublico lugares={lugares} punto={punto} capas={capas} foco={foco} camiones={camiones} />
           <p className="ayuda">Toca un punto para ver qué recibe, su horario y de dónde sale el dato.</p>
         </div>
       </section>
@@ -475,7 +653,7 @@ export default function VistaInicio({ ir }) {
         <p className="antetitulo">Datos honestos</p>
         <h2 id="titulo-datos">Cada dato dice de dónde viene</h2>
         <ul className="leyenda-datos">
-          {['oficial', 'provisional', 'aproximada', 'comunitario', 'ciclo', 'ejemplo', 'sin-datos'].map((v) => (
+          {['oficial', 'provisional', 'aproximada', 'comunitario', 'ciclo', 'ejemplo', 'simulado', 'sin-verificar', 'sin-datos'].map((v) => (
             <li key={v}><Etiqueta nivel={v} /><span>{VERIFICACION[v].ayuda}</span></li>
           ))}
         </ul>

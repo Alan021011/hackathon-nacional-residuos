@@ -2,6 +2,7 @@
 // Campos: id, tipo, nombre, lat, lng, recibe, horario, operador, fuente, fecha, verificacion, referencia.
 import OSM_CBBA from './lugaresOsm.json'
 import OSM_SCZ from './lugaresSantaCruz.json'
+import RUTAS_SCZ from './rutasSantaCruz.json'
 import { CALENDARIO, DIAS, MUNICIPIOS, ZONAS } from './zonas.js'
 
 // Tipos de lugar = capas del mapa.
@@ -11,7 +12,21 @@ export const CAPAS = [
   { id: 'punto-limpio', nombre: 'Puntos limpios', color: '#b45309', ayuda: 'Para poda, escombros, llantas y objetos grandes.' },
   { id: 'compost', nombre: 'Compost y orgánicos', color: '#15803d', ayuda: 'Plantas, composteras y programas de orgánicos.' },
   { id: 'ciclo', nombre: 'Red CICLO', color: '#0c2a1b', ayuda: 'Contenedores inteligentes de CICLO con su nivel en vivo.' },
+  { id: 'camion', nombre: 'Camiones y rutas', color: '#7c3aed', ayuda: 'Rutas y camiones de ejemplo: la posición se calcula con su horario, no es GPS.' },
+  { id: 'reporte', nombre: 'Reportes de vecinos', color: '#dc2626', ayuda: 'Contenedores llenos, basurales o recojos que no pasaron, informados por vecinos.' },
 ]
+
+export { RUTAS_SCZ }
+const DIAS_CORTOS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
+
+// Contenedores comunitarios de la ruta de ejemplo SCZ-08 (vaciados por una volqueta roll on / roll off).
+const contenedoresEjemplo = RUTAS_SCZ.rutas.flatMap((r) =>
+  r.contenedores.map((c) => ({
+    id: c.id, tipo: 'contenedor', nombre: c.nombre, lat: c.lngLat[1], lng: c.lngLat[0], recibe: ['basura'],
+    referencia: c.calle, horario: `Vaciado: ${r.dias.map((d) => DIAS_CORTOS[d]).join(' y ')}, ${r.inicio} a ${r.fin} (ruta ${r.id})`,
+    fuente: 'Ejemplo para la demo', fecha: RUTAS_SCZ.generado, verificacion: 'ejemplo',
+  })),
+)
 
 const MATERIAL = { 'Plástico': 'plastico', 'Cartón': 'papel', Papel: 'papel', Vidrio: 'vidrio', Metal: 'metal', 'Orgánico': 'organico' }
 
@@ -58,7 +73,7 @@ const organicosScz = [
   },
 ]
 
-export const LUGARES = [...santaCruzOsm, ...puntosLimpios, ...organicosScz, ...cochabamba]
+export const LUGARES = [...santaCruzOsm, ...contenedoresEjemplo, ...puntosLimpios, ...organicosScz, ...cochabamba]
 
 // Centros de las zonas de ejemplo de Cochabamba, con los días del calendario de ejemplo.
 export const ZONAS_CBBA = MUNICIPIOS.flatMap((m) =>
