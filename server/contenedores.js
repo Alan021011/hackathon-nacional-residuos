@@ -18,6 +18,9 @@ export const CONTENEDORES_DEMO = [
   },
 ]
 
+// Centro de compostaje donde termina la ruta. Es de ejemplo hasta tener un acuerdo con uno real.
+export const CENTRO_DEMO = { id: 'CENTRO-1', nombre: 'Centro de compostaje de ejemplo', lat: -17.4185, lng: -66.1385 }
+
 export const nivel = (pesoKg, capacidadKg) => (capacidadKg > 0 ? Math.min(pesoKg / capacidadKg, 1.5) : 0)
 
 // normal → advertencia → listo (alcanzó el umbral: hay que recogerlo).

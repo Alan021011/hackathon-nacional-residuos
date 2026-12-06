@@ -1,6 +1,7 @@
 import express from 'express'
+import { CENTRO_DEMO } from './contenedores.js'
 import { existsSync } from 'node:fs'
-import { validarDeposito, validarPunto, validarRecojo, validarRespuesta, validarRevision, validarSolicitud } from './validar.js'
+import { validarDeposito, validarEntrega, validarPunto, validarRecojo, validarRespuesta, validarRevision, validarSolicitud } from './validar.js'
 
 // Canal de eventos (Server-Sent Events): avisa a todos los celulares conectados cuando algo cambia.
 function crearEventos() {
@@ -79,7 +80,15 @@ export function crearApp(db, { estaticos, direcciones = [] } = {}) {
   })
 
   // Contenedores: el peso llega del "sensor" (por ahora, toques NFC que simulan la celda de carga).
-  const panel = () => ({ contenedores: db.listarContenedores(), alertas: db.listarAlertas(), totales: db.totales() })
+  const panel = () => ({
+    contenedores: db.listarContenedores(),
+    alertas: db.listarAlertas(),
+    totales: db.totales(),
+    recojos: db.listarRecojos(),
+    carga: db.cargaSinEntregar(),
+    entregas: db.listarEntregas(),
+    centro: CENTRO_DEMO,
+  })
   app.get('/api/contenedores', (req, res) => res.json({ ...panel(), direcciones }))
 
   app.post('/api/contenedores/:id/depositos', (req, res) => {
@@ -96,7 +105,20 @@ export function crearApp(db, { estaticos, direcciones = [] } = {}) {
     if (!db.obtenerContenedor(req.params.id)) return res.status(404).json({ error: 'No existe el contenedor.' })
     const v = validarRecojo(req.body)
     if (!v.ok) return invalido(res, v.errores)
-    const r = db.registrarRecojo({ id: v.valor.id, contenedor: req.params.id })
+    const r = db.registrarRecojo({ ...v.valor, contenedor: req.params.id })
+    if (r.nuevo) eventos.emitir('contenedores', panel())
+    res.status(r.nuevo ? 201 : 200).json(r)
+  })
+
+  // El centro de compostaje confirma lo que recibió de toda la carga que trae el operador.
+  app.post('/api/entregas', (req, res) => {
+    const v = validarEntrega(req.body)
+    if (!v.ok) return invalido(res, v.errores)
+    if (db.cargaSinEntregar().n === 0 && v.valor.kgRecibido + v.valor.kgRechazado > 0) {
+      const repetida = db.listarEntregas().some((x) => x.id === v.valor.id)
+      if (!repetida) return res.status(409).json({ error: 'No hay carga pendiente de entregar.' })
+    }
+    const r = db.registrarEntrega(v.valor)
     if (r.nuevo) eventos.emitir('contenedores', panel())
     res.status(r.nuevo ? 201 : 200).json(r)
   })

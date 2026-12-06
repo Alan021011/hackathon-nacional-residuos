@@ -76,3 +76,28 @@ test('rechaza contenedores que no existen y datos inválidos', async () => {
   assert.equal((await deposito('y', { fuente: 'inventada' })).status, 400)
   assert.equal((await deposito('z', { kg: -3 })).status, 400)
 })
+
+test('el recojo guarda los kg pesados por el operador y la revisión de la foto', async () => {
+  for (const id of ['v1', 'v2', 'v3', 'v4']) await post('/contenedores/REST-002/depositos', { id, fuente: 'nfc-simulado' })
+  const revision = { ia: { sugerida: 'contaminado', confianza: 0.71 }, regla: 'limpio', confirmada: 'contaminado' }
+  const r = await (await post('/contenedores/REST-002/recojos', { id: 'r2', kg: 7.4, revision })).json()
+  assert.equal(r.kg, 7.4)
+  const panel = await (await fetch(`${base}/contenedores`)).json()
+  const guardado = panel.recojos.find((x) => x.id === 'r2')
+  assert.deepEqual(guardado.revision, revision)
+  assert.equal(guardado.estimado, 8)
+  assert.equal((await post('/contenedores/REST-002/recojos', { id: 'r3', revision: { confirmada: 'quizas' } })).status, 400)
+})
+
+test('el centro recibe toda la carga pendiente una sola vez', async () => {
+  const antes = await (await fetch(`${base}/contenedores`)).json()
+  assert.ok(antes.carga.n >= 2)
+  const r = await post('/entregas', { id: 'e1', kgRecibido: 15, kgRechazado: 2.4 })
+  assert.equal(r.status, 201)
+  const despues = await (await fetch(`${base}/contenedores`)).json()
+  assert.equal(despues.carga.n, 0)
+  assert.equal(despues.totales.recibidoKg, 15)
+  assert.equal(despues.totales.rechazadoKg, 2.4)
+  assert.equal((await post('/entregas', { id: 'e1', kgRecibido: 15, kgRechazado: 2.4 })).status, 200) // reintento
+  assert.equal((await post('/entregas', { id: 'e2', kgRecibido: 5, kgRechazado: 0 })).status, 409) // nada que entregar
+})
