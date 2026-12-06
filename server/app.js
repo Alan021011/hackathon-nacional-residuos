@@ -1,5 +1,7 @@
 import express from 'express'
-import { CENTRO_DEMO } from './contenedores.js'
+import { CENTRO_DEMO, llenadoSimulado } from './contenedores.js'
+import { trazarRuta, validarPuntos } from './trazado.js'
+import { randomUUID } from 'node:crypto'
 import { buscarDireccion, coordenadasDeTexto, esEnlaceDeMaps, lugaresCerca, resolverEnlace } from './mapas.js'
 import { existsSync } from 'node:fs'
 import { crearRele } from './camara.js'
@@ -128,6 +130,27 @@ export function crearApp(db, { estaticos, direcciones = [], red = {} } = {}) {
     const r = db.registrarEntrega(v.valor)
     if (r.nuevo) eventos.emitir('contenedores', panel())
     res.status(r.nuevo ? 201 : 200).json(r)
+  })
+
+  // Simulación: llena varios contenedores de ejemplo a distintos niveles (los de "excluir" quedan para los toques NFC).
+  // Cada llenado es un depósito normal, así que las alertas de recojo se abren igual que con un sensor.
+  app.post('/api/demo/llenar', (req, res) => {
+    const excluir = Array.isArray(req.body?.excluir) ? req.body.excluir.filter((x) => typeof x === 'string').slice(0, 50) : []
+    const llenados = llenadoSimulado(db.listarContenedores(), excluir)
+    const alertas = []
+    for (const { id, kg } of llenados) {
+      const r = db.registrarDeposito({ id: `sim-${randomUUID()}`, contenedor: id, kg, fuente: 'simulacion' })
+      if (r.alerta) alertas.push(id)
+    }
+    if (llenados.length) eventos.emitir('contenedores', panel())
+    res.json({ llenados, alertas })
+  })
+
+  // Trazado por calles de la ruta que armó el planificador (orden ya decidido en el navegador).
+  app.post('/api/rutas/trazar', async (req, res) => {
+    const puntos = validarPuntos(req.body?.puntos)
+    if (!puntos) return invalido(res, ['Envía entre 2 y 25 puntos con lat y lng.'])
+    res.json(await trazarRuta(puntos, red))
   })
 
   // Reinicio de la demo (antes de presentar). La pantalla pide confirmación.

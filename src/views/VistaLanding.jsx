@@ -180,7 +180,7 @@ export default function VistaLanding({ ir }) {
         </div>
         <ul className="l-botes" aria-label={t('Contenedores en vivo')}>
           {!panel && <li className="l-cargando">{t('Cargando contenedores…')}</li>}
-          {panel?.contenedores.map((c) => {
+          {[...(panel?.contenedores ?? [])].sort((a, b) => b.nivel - a.nivel).slice(0, 4).map((c) => {
             const [estado, tono] = ESTADO[c.estado] ?? ESTADO.normal
             const pct = Math.round(Math.min(c.nivel, 1) * 100)
             return (

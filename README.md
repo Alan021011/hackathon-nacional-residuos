@@ -50,6 +50,8 @@ phone (React PWA) ──► local queue (localStorage) ──► REST API (Expre
 | `POST /api/contenedores/:id/depositos` | One deposit into a bin (idempotent by id); opens a pickup alert when the bin crosses its threshold |
 | `POST /api/contenedores/:id/recojos` | Operator emptied the bin: weighed kg, photo review (AI, rule, human) and closes the alert |
 | `POST /api/entregas` | Compost centre weighs the truck load: accepted and rejected kg |
+| `POST /api/demo/llenar` | Fill simulation: brings the example bins to preset levels; body `{ excluir: [ids] }` leaves those bins alone (for NFC) |
+| `POST /api/rutas/trazar` | Street path for an ordered list of points (OSRM, cached; straight lines if it fails) |
 | `POST /api/demo/reiniciar` | Resets the CICLO demo: empty bins, no deposits, alerts, pickups, deliveries or neighbour reports ("Reset the demo" button on the Containers dashboard, asks for confirmation) |
 
 ## What the prototype does
@@ -67,7 +69,9 @@ phone (React PWA) ──► local queue (localStorage) ──► REST API (Expre
 4. **Ideas**: composting, paper cat litter and reuse guides.
 5. **Routes**: a one-screen dashboard with a tilted street map per municipality (Cercado, Colcapirhua, Quillacollo, Sacaba) that says which zones are collected each day, with ordered stops, simulated trucks, real recycling places and the estimated distance and diesel saved.
 
-6. **Smart bins (simulated sensor)**: a phone lies under a small organic-waste bin with its screen up and lights it green, yellow or red by fill level (`/contenedor/REST-001`). An NFC tag stuck on the bin opens `/d/REST-001`: each tap records one deposit of a fixed weight. **The NFC tap stands in for the load cell we do not have yet.** At 80% the server opens one pickup alert (no duplicates while it stays full), the **Contenedores** dashboard updates live (map, alerts, kg) and "Marcar recogido" records the kg taken and resets the bin. Bins and places are examples.
+6. **Smart bins (simulated sensor)**: a phone lies under a small organic-waste bin with its screen up and lights it green, yellow or red by fill level (`/contenedor/REST-001`). An NFC tag stuck on the bin opens `/d/REST-001`: each tap records one deposit of a fixed weight. **The NFC tap stands in for the load cell we do not have yet.** At 80% the server opens one pickup alert (no duplicates while it stays full), the **Contenedores** dashboard updates live (map, alerts, kg) and "Marcar recogido" records the kg taken and resets the bin. Bins and places are examples. There are 10 example bins in Cochabamba (restaurants, a hotel, a school canteen and markets), each labelled with its id on the map (REST-001, MKT-002…).
+   - **Fill simulation**: "Fill example bins" (`POST /api/demo/llenar`) adds deposits so the example bins reach different levels (several over 80%, some half full). REST-001 and REST-002 are left empty so they can be filled live with the NFC tag. The fills are ordinary deposits, so alerts open exactly as with a sensor.
+   - **Create route with AI**: takes every bin waiting for pickup, picks the order (see the AI table below), asks OSRM for the street path (`POST /api/rutas/trazar`; straight dashed lines and estimated km if OSRM is offline), draws it on the map with numbered stops and animates a truck from the composting centre through each stop and back. When it returns, "Record these pickups" empties those bins and closes their alerts.
 
 7. **Pickup route → operator → compost centre**: the **Operador** view groups the bins waiting for pickup into one route from the centre and back (nearest neighbour + 2-opt; straight-line distance × 1.3 as a street estimate) and compares it with one round trip per bin. At each stop the operator takes a photo: AI and a colour rule both say whether the organic bin is contaminated, the operator confirms, and types the kg weighed. The **Centro** view records accepted and rejected kg. The dashboard keeps deposited, collected, received and rejected kg apart; nothing is counted as "recovered" until composting is documented.
 
@@ -84,7 +88,7 @@ Rebuild the data (needs internet): `node scripts/generar-rutas.mjs` and `node sc
 | Live panel | Yes: D-FINE nano (`onnx-community/dfine_n_coco-ONNX`, 15 MB) on the laptop browser; OWL-ViT on demand | The phone is only the camera: it sends frames through the server to the laptop (`#panel`), kept in memory only. The fast model knows few COCO classes (no cardboard, bags, cans or batteries). Accuracy not measured yet. |
 | Colour baseline | No | Decides the same test photos by average colour. It is the comparison point. |
 | Contamination check on pickup photos | Yes: same CLIP model with "clean organic" vs "mixed with plastic" prompts, on the phone. Below 60% confidence it says "unsure". A person always confirms. | Compared on the same photos with a no-AI colour rule (share of white, blue and pink "plastic" pixels). The live tally (AI vs rule vs human) is shown on the dashboard; it is not yet the labelled evaluation. |
-| Route ordering | No: nearest neighbour + 2-opt | A classic algorithm solves a few stops reliably and can be explained. |
+| Route ordering ("Create route with AI") | Classic AI search, not machine learning: nearest neighbour + 2-opt, fullest bins first when the 500 kg truck is full. The UI says so under the route. | A search solves a few stops reliably, runs instantly and can be explained; a language model would add cost and errors. |
 | Map, price ranking, requests, guides | No | Deterministic data; AI would add errors without benefit. |
 
 **Evaluation:** open Detector → "Evaluar el detector con fotos de prueba". Name each file by class (`pet_01.jpg`, `carton_02.jpg`) and export the CSV.

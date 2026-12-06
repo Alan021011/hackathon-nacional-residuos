@@ -2,7 +2,8 @@ import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { abrirBase } from './db.js'
 import { crearApp } from './app.js'
-import { CONTENEDORES_DEMO, debeAlertar, estado } from './contenedores.js'
+import { CONTENEDORES_DEMO, debeAlertar, estado, llenadoSimulado } from './contenedores.js'
+import { trazarRuta } from './trazado.js'
 
 let servidor, base, db, eventos
 
@@ -126,4 +127,41 @@ test('la app completa también da el enlace público para el QR de En vivo', asy
   } finally {
     delete process.env.URL_PUBLICA
   }
+})
+
+test('la simulación llena los contenedores de ejemplo sin tocar los que se dejan para NFC', async () => {
+  await post('/demo/reiniciar', {})
+  const r = await post('/demo/llenar', { excluir: ['REST-001', 'REST-002'] })
+  assert.equal(r.status, 200)
+  const { llenados, alertas } = await r.json()
+  assert.ok(!llenados.some((x) => x.id === 'REST-001' || x.id === 'REST-002'))
+  assert.ok(alertas.includes('MKT-001') && alertas.includes('REST-005'))
+  assert.ok(!alertas.includes('COL-001'), 'COL-001 queda al 30%, sin alerta')
+  const { contenedores } = await (await fetch(`${base}/contenedores`)).json()
+  assert.equal(contenedores.find((c) => c.id === 'REST-001').peso, 0)
+  // Repetir no suma más: ya están en su nivel.
+  const otra = await (await post('/demo/llenar', { excluir: ['REST-001', 'REST-002'] })).json()
+  assert.equal(otra.llenados.length, 0)
+})
+
+test('llenadoSimulado no resta peso a un contenedor más lleno', () => {
+  assert.deepEqual(llenadoSimulado([{ id: 'COL-001', capacidadKg: 20, peso: 15 }]), [])
+  assert.deepEqual(llenadoSimulado([{ id: 'COL-001', capacidadKg: 20, peso: 0 }]), [{ id: 'COL-001', kg: 6 }])
+})
+
+test('el trazado usa OSRM y, si falla, líneas rectas', async () => {
+  const puntos = [{ lat: -17.41, lng: -66.13 }, { lat: -17.39, lng: -66.15 }]
+  const osrm = async () => ({
+    ok: true,
+    json: async () => ({ code: 'Ok', routes: [{ distance: 3456, duration: 600, geometry: { coordinates: [[-66.13, -17.41], [-66.14, -17.4], [-66.15, -17.39]] } }] }),
+  })
+  const bien = await trazarRuta(puntos, { buscar: osrm })
+  assert.equal(bien.fuente, 'osrm')
+  assert.deepEqual(bien.linea[1], [-17.4, -66.14])
+  assert.equal(bien.km, 3.5)
+  const mal = await trazarRuta([{ lat: -17.5, lng: -66.1 }, { lat: -17.6, lng: -66.2 }], { buscar: async () => { throw new Error('sin red') } })
+  assert.equal(mal.fuente, 'recta')
+  assert.equal(mal.linea.length, 2)
+  const r = await post('/rutas/trazar', { puntos: [{ lat: 'x' }] })
+  assert.equal(r.status, 400)
 })
