@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import L from 'leaflet'
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import Icono from '../components/Icono.jsx'
 import { useContenedores } from '../datos/useContenedores.js'
 import { CAPAS, GUIA, LUGARES, RUTAS_SCZ, ZONAS_CBBA } from '../data/catalogo.js'
@@ -96,114 +95,23 @@ function popup(l) {
   return div
 }
 
-function MapaPublico({ lugares, punto, capas, foco, camiones }) {
-  const caja = useRef(null)
-  const mapa = useRef(null)
-  const grupo = useRef(null)
-  const grupoRutas = useRef(null)
-  const marcasCamion = useRef(new Map())
-  const marcaPunto = useRef(null)
-  const marcadores = useRef(new Map())
+function popupCamion(r) {
+  const div = document.createElement('div')
+  div.className = 'popup-ciclo'
+  div.innerHTML = `<small>Camión simulado</small><br><b>${r.id} · ${r.nombre}</b><br>${r.vehiculo}<br>${diasTexto(r.dias)}, ${r.inicio} a ${r.fin}<br><span class="popup-sello">Simulado</span> <span class="popup-fuente">La posición se calcula con el horario; no es GPS.</span>`
+  return div
+}
+const colorDe = (tipo) => capaDe(tipo)?.color ?? '#475569'
 
-  useEffect(() => {
-    mapa.current = L.map(caja.current, { scrollWheelZoom: false, zoomControl: true }).setView([-17.6, -64.6], 7)
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    }).addTo(mapa.current)
-    grupoRutas.current = L.layerGroup().addTo(mapa.current)
-    grupo.current = L.layerGroup().addTo(mapa.current)
-    return () => mapa.current.remove()
-  }, [])
+// Mapa en MapLibre (edificios 3D). Se carga aparte para no frenar el inicio de la página.
+const MapaPublico3d = lazy(() => import('../map/MapaPublico3d.jsx'))
 
-  // Recorridos de ejemplo: línea continua si el camión está trabajando, punteada si no.
-  const activas = camiones.map((c) => c.ruta.id).join(',')
-  useEffect(() => {
-    grupoRutas.current.clearLayers()
-    if (!capas.has('camion')) return
-    for (const r of RUTAS) {
-      const trabajando = activas.split(',').includes(r.id)
-      L.polyline(r.linea.map(([lng, lat]) => [lat, lng]), {
-        color: r.color, weight: trabajando ? 4 : 3, opacity: trabajando ? 0.85 : 0.45, dashArray: trabajando ? null : '6 8',
-      })
-        .bindTooltip(`${r.id} · ${r.nombre} · ${diasTexto(r.dias)} ${r.inicio}–${r.fin} (ejemplo)`, { sticky: true })
-        .addTo(grupoRutas.current)
-    }
-  }, [capas, activas])
-
-  // Camiones simulados: se mueven sin redibujar el resto del mapa.
-  useEffect(() => {
-    const vivos = new Set()
-    if (capas.has('camion')) {
-      for (const c of camiones) {
-        vivos.add(c.ruta.id)
-        const pos = [c.lngLat[1], c.lngLat[0]]
-        let m = marcasCamion.current.get(c.ruta.id)
-        if (!m) {
-          m = L.marker(pos, {
-            icon: L.divIcon({
-              className: 'cm-camion',
-              html: `<span style="background:${c.ruta.color}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg></span><small>${c.ruta.id}</small>`,
-              iconSize: [44, 44],
-            }),
-            title: `Camión ${c.ruta.id} (simulado)`,
-            zIndexOffset: 500,
-          }).bindPopup(`<div class="popup-ciclo"><small>Camión simulado</small><br><b>${c.ruta.id} · ${c.ruta.nombre}</b><br>${c.ruta.vehiculo}<br>${diasTexto(c.ruta.dias)}, ${c.ruta.inicio} a ${c.ruta.fin}<br><span class="popup-sello">Simulado</span> <span class="popup-fuente">La posición se calcula con el horario; no es GPS.</span></div>`)
-          m.addTo(mapa.current)
-          marcasCamion.current.set(c.ruta.id, m)
-        } else m.setLatLng(pos)
-      }
-    }
-    for (const [id, m] of marcasCamion.current) {
-      if (vivos.has(id)) continue
-      m.remove()
-      marcasCamion.current.delete(id)
-    }
-  }, [camiones, capas])
-
-  useEffect(() => {
-    grupo.current.clearLayers()
-    marcadores.current.clear()
-    for (const l of lugares) {
-      if (l.lat == null || !capas.has(l.tipo)) continue
-      const color = capaDe(l.tipo)?.color ?? '#475569'
-      const icono =
-        l.tipo === 'ciclo'
-          ? L.divIcon({
-              className: `cm-pin-ciclo cm-pin-ciclo-${l.estado}`,
-              html: `<span>${Math.round(Math.min(l.nivel ?? 0, 1) * 100)}%</span>`,
-              iconSize: [40, 40],
-            })
-          : L.divIcon({ className: 'cm-pin', html: `<i style="background:${color}"></i>`, iconSize: [22, 22] })
-      const m = L.marker([l.lat, l.lng], { icon: icono, title: l.nombre, keyboard: true, riseOnHover: true }).bindPopup(() => popup(l))
-      m.addTo(grupo.current)
-      marcadores.current.set(l.id, m)
-    }
-  }, [lugares, capas])
-
-  useEffect(() => {
-    marcaPunto.current?.remove()
-    if (!punto) return
-    marcaPunto.current = L.marker([punto.lat, punto.lng], {
-      icon: L.divIcon({ className: 'cm-pin-yo', html: '<i></i>', iconSize: [26, 26] }),
-      title: 'Tu ubicación',
-      zIndexOffset: 1000,
-    })
-      .bindTooltip('Aquí', { permanent: false })
-      .addTo(mapa.current)
-    mapa.current.flyTo([punto.lat, punto.lng], 14, { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.8 })
-  }, [punto])
-
-  useEffect(() => {
-    if (!foco) return
-    const m = marcadores.current.get(foco.id)
-    if (m) {
-      mapa.current.flyTo(m.getLatLng(), 16, { duration: 0.6 })
-      setTimeout(() => m.openPopup(), 650)
-    }
-  }, [foco])
-
-  return <div ref={caja} className="mapa-publico" role="region" aria-label="Mapa de servicios de residuos" />
+function MapaPublico(props) {
+  return (
+    <Suspense fallback={<div className="mapa-publico mapa-cargando">Cargando mapa…</div>}>
+      <MapaPublico3d {...props} rutas={RUTAS} colorDe={colorDe} crearPopup={popup} crearPopupCamion={popupCamion} />
+    </Suspense>
+  )
 }
 
 function ListaCercanos({ titulo, lugares, vacio, alEnfocar }) {
@@ -251,6 +159,7 @@ export default function VistaInicio({ ir }) {
   const resultados = useRef(null)
   const [modoHora, setModoHora] = useState('ahora')
   const [rapido, setRapido] = useState(false)
+  const [modo3d, setModo3d] = useState(() => typeof window === 'undefined' || window.innerWidth >= 700)
   const ahora = useReloj(modoHora, rapido ? 30 : 1)
   const [reportes, setReportes] = useState([])
   const [tipoReporte, setTipoReporte] = useState(null)
@@ -568,8 +477,14 @@ export default function VistaInicio({ ir }) {
               </label>
             ))}
           </fieldset>
-          <MapaPublico lugares={lugares} punto={punto} capas={capas} foco={foco} camiones={camiones} />
-          <p className="ayuda">Toca un punto para ver qué recibe, su horario y de dónde sale el dato.</p>
+          <div className="mapa-marco">
+            <MapaPublico lugares={lugares} punto={punto} capas={capas} foco={foco} camiones={camiones} modo3d={modo3d} />
+            <div className="vista-mapa" role="group" aria-label="Vista del mapa">
+              <button type="button" aria-pressed={!modo3d} onClick={() => setModo3d(false)}>2D</button>
+              <button type="button" aria-pressed={modo3d} onClick={() => setModo3d(true)}>3D</button>
+            </div>
+          </div>
+          <p className="ayuda">Toca un punto para ver qué recibe, su horario y de dónde sale el dato. En 3D, arrastra con clic derecho (o dos dedos) para girar el mapa.</p>
         </div>
       </section>
 

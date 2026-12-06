@@ -201,3 +201,16 @@
 .reporte-form .boton-primario { justify-self: start; }
 .sello-sin-verificar { background: #fee2e2; color: #7f1d1d; border-color: #fca5a5; }
 .sello-simulado { background: #ede9fe; color: #4c1d95; border-color: #c4b5fd; }
+
+/* Mapa 3D (MapLibre) */
+.mapa-marco { position: relative; }
+.mapa-cargando { display: grid; place-items: center; color: var(--c-texto-suave, #4b5b52); background: #e9f1ee; }
+.mapa-publico .cm-pin-ciclo { width: 40px; height: 40px; cursor: pointer; }
+.mapa-publico .cm-pin-yo { width: 26px; height: 26px; }
+.vista-mapa { position: absolute; top: 12px; left: 12px; display: flex; background: #fff; border-radius: 12px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); padding: 3px; gap: 2px; }
+.vista-mapa button { min-width: 48px; min-height: 44px; border: 0; border-radius: 9px; background: transparent; color: #0c2a1b; font: 700 15px 'Atkinson Hyperlegible', sans-serif; cursor: pointer; }
+.vista-mapa button[aria-pressed='true'] { background: var(--c-primario); color: #fff; }
+.vista-mapa button:focus-visible { outline: 3px solid var(--c-acento); outline-offset: 1px; }
+.cm-placa { display: flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; background: var(--c, #7c3aed); color: #fff; border: 2px solid #fff; font: 700 12px/1.2 'Atkinson Hyperlegible', sans-serif; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3); cursor: pointer; white-space: nowrap; }
+.mapa-publico .maplibregl-popup-content { border-radius: 12px; padding: 12px 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2); }
+.mapa-publico .maplibregl-popup-close-button { width: 32px; height: 32px; font-size: 20px; }
