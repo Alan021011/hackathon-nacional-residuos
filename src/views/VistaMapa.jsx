@@ -90,7 +90,8 @@ export default function VistaMapa({ deptos, munis, error, catalogo, inicio, onPe
   const cuenta = (n) => `${n} ${palabra[n === 1 ? 0 : 1]}`
 
   function pista() {
-    if (!enDepto.length) return 'Todavía no hay puntos cargados.'
+    if (!enDepto.length && depto !== 'Cochabamba') return 'Todavía no hay puntos cargados.'
+    if (!zona && depto === 'Cochabamba') return `${cuenta(enDepto.length)}. Acércate: salen los carros basureros.`
     if (!zona) return `${cuenta(enDepto.length)}. Toca una zona.`
     const n = visibles.length
     return n ? `${cuenta(n)} en esta zona.` : 'En esta zona todavía no hay puntos.'

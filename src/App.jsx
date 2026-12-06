@@ -12,6 +12,8 @@ import { RECOLECTORES } from './data/recolectores.js'
 import SelectorIdioma from './components/SelectorIdioma.jsx'
 import { t, useIdioma } from './i18n/idioma.js'
 
+// El tablero trae su propio motor de mapas: se carga solo al abrirlo.
+const VistaRutas = lazy(() => import('./views/VistaRutas.jsx'))
 const VistaPanel = lazy(() => import('./views/VistaPanel.jsx'))
 // El tablero trae su propio motor de mapas: se carga solo al abrirlo.
 const VistaInicio = lazy(() => import('./views/VistaInicio.jsx'))
@@ -23,6 +25,7 @@ const VistaCentro = lazy(() => import('./views/VistaCentro.jsx'))
 const VISTAS = [
   ['inicio', 'Inicio'],
   ['mapa', 'Mapa'],
+  ['rutas', 'Rutas'],
   ['contenedores', 'Contenedores'],
   ['operador', 'Operador'],
   ['centro', 'Centro'],
@@ -147,6 +150,12 @@ export default function App() {
       {(vista === 'operador' || vista === 'centro') && (
         <Suspense fallback={<p className="vista">{t('Cargando…')}</p>}>
           {vista === 'operador' ? <VistaOperador /> : <VistaCentro />}
+        </Suspense>
+      )}
+
+      {vista === 'rutas' && (
+        <Suspense fallback={<p className="vista">{t('Cargando rutas…')}</p>}>
+          <VistaRutas munis={munis} ir={ir} />
         </Suspense>
       )}
 

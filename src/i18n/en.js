@@ -4,6 +4,8 @@ export default {
   // --- Navigation and loading
   Inicio: 'Home',
   Mapa: 'Map',
+  Rutas: 'Routes',
+  'Cargando rutas…': 'Loading routes…',
   Contenedores: 'Containers',
   Operador: 'Operator',
   Centro: 'Centre',

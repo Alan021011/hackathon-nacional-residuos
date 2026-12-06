@@ -629,6 +629,25 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .foto { display: grid; place-items: center; height: 64px; margin-top: 6px; border-radius: 10px; background: #dcfce7; font-size: 30px; }
 .ruta { display: inline-block; margin-top: 8px; color: var(--ink); font-weight: 700; font-size: 14px; }
 
+.leyenda-rutas {
+  position: absolute;
+  z-index: 500;
+  right: 58px;
+  bottom: 16px;
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  background: rgba(255, 250, 242, 0.94);
+  border: 1px solid #1c1612;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.leyenda-rutas strong { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+.leyenda-rutas span { display: flex; align-items: center; gap: 6px; }
+.leyenda-rutas i { width: 14px; height: 4px; border-radius: 99px; }
+.camion-icon { background: transparent !important; border: 0 !important; }
+.camion { width: 30px; height: 30px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45)); }
 .pin.planta { background: #0e8f4b; color: #fff; justify-content: center; --tinta: #fff; }
 .pin.planta.activo { background: var(--ink); }
 
