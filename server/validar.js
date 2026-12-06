@@ -61,3 +61,43 @@ export function validarRevision(c) {
   if (!numero(c?.confianza, 0, 1)) e.push('confianza entre 0 y 1.')
   return resultado(e, { id: c?.id, sugerida: c?.sugerida, confianza: c?.confianza, confirmada: c?.confirmada })
 }
+
+const FUENTES = ['nfc-simulado', 'boton-simulado', 'sensor']
+
+// Depósito en un contenedor. Sin kg se usa el de la configuración del contenedor (un toque NFC = un depósito).
+export function validarDeposito(c) {
+  const e = []
+  if (!c || typeof c !== 'object') return resultado(['Cuerpo vacío.'])
+  if (!ID.test(c.id ?? '')) e.push('id inválido.')
+  if (c.kg != null && !numero(c.kg, 0.01, 500)) e.push('kg debe estar entre 0.01 y 500.')
+  if (!FUENTES.includes(c.fuente)) e.push(`fuente debe ser ${FUENTES.join(', ')}.`)
+  return resultado(e, { id: c.id, kg: c.kg ?? null, fuente: c.fuente })
+}
+
+const REVISADO = ['limpio', 'contaminado']
+
+// Recojo del operador: kg retirados (opcional) y la revisión de la foto (sugerencia de la IA, de la regla y lo que confirmó la persona).
+export function validarRecojo(c) {
+  const e = []
+  if (!c || typeof c !== 'object') return resultado(['Cuerpo vacío.'])
+  if (!ID.test(c.id ?? '')) e.push('id inválido.')
+  if (c.kg != null && !numero(c.kg, 0, 500)) e.push('kg debe estar entre 0 y 500.')
+  let revision = null
+  if (c.revision != null) {
+    const { ia, regla, confirmada } = c.revision
+    if (!REVISADO.includes(confirmada)) e.push('revision.confirmada debe ser limpio o contaminado.')
+    if (regla != null && !REVISADO.includes(regla)) e.push('revision.regla inválida.')
+    if (ia != null && (![...REVISADO, 'dudoso'].includes(ia.sugerida) || !numero(ia.confianza, 0, 1))) e.push('revision.ia inválida.')
+    revision = { ia: ia ? { sugerida: ia.sugerida, confianza: ia.confianza } : null, regla: regla ?? null, confirmada }
+  }
+  return resultado(e, { id: c.id, kg: c.kg ?? null, revision })
+}
+
+export function validarEntrega(c) {
+  const e = []
+  if (!c || typeof c !== 'object') return resultado(['Cuerpo vacío.'])
+  if (!ID.test(c.id ?? '')) e.push('id inválido.')
+  if (!numero(c.kgRecibido, 0, 5000)) e.push('kgRecibido debe estar entre 0 y 5000.')
+  if (!numero(c.kgRechazado, 0, 5000)) e.push('kgRechazado debe estar entre 0 y 5000.')
+  return resultado(e, { id: c.id, kgRecibido: c.kgRecibido, kgRechazado: c.kgRechazado })
+}

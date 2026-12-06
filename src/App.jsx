@@ -11,9 +11,16 @@ import EstadoConexion from './components/EstadoConexion.jsx'
 import { RECOLECTORES } from './data/recolectores.js'
 
 const VistaPanel = lazy(() => import('./views/VistaPanel.jsx'))
+// El tablero trae su propio motor de mapas: se carga solo al abrirlo.
+const VistaContenedores = lazy(() => import('./views/VistaContenedores.jsx'))
+const VistaOperador = lazy(() => import('./views/VistaOperador.jsx'))
+const VistaCentro = lazy(() => import('./views/VistaCentro.jsx'))
 
 const VISTAS = [
   ['mapa', 'Mapa'],
+  ['contenedores', 'Contenedores'],
+  ['operador', 'Operador'],
+  ['centro', 'Centro'],
   ['detector', 'Detector'],
   ['camara', 'Cámara'],
   ['panel', 'En vivo'],
@@ -98,7 +105,7 @@ export default function App() {
 
   return (
     <div className="pagina">
-      {vista !== 'rutas' && vista !== 'celular' && (
+      {vista !== 'celular' && (
         <nav className="barra">
           <button type="button" className="marca" onClick={() => { setInicio(null); ir('mapa') }}>
             <img className="logo" src="/logo.png" alt="" />Cachivache
@@ -119,6 +126,18 @@ export default function App() {
           {datos.aviso} <button type="button" onClick={datos.cerrarAviso}>Cerrar</button>
         </p>
       )}
+      {vista === 'contenedores' && (
+        <Suspense fallback={<p className="vista">Cargando contenedores…</p>}>
+          <VistaContenedores />
+        </Suspense>
+      )}
+
+      {(vista === 'operador' || vista === 'centro') && (
+        <Suspense fallback={<p className="vista">Cargando…</p>}>
+          {vista === 'operador' ? <VistaOperador /> : <VistaCentro />}
+        </Suspense>
+      )}
+
       {vista === 'mapa' && (
         <VistaMapa deptos={deptos} munis={munis} error={error} catalogo={catalogo} inicio={inicio} onPedir={pedir} ir={ir} />
       )}
