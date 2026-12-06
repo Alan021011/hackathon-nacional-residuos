@@ -61,3 +61,19 @@ export function validarRevision(c) {
   if (!numero(c?.confianza, 0, 1)) e.push('confianza entre 0 y 1.')
   return resultado(e, { id: c?.id, sugerida: c?.sugerida, confianza: c?.confianza, confirmada: c?.confirmada })
 }
+
+const FUENTES = ['nfc-simulado', 'boton-simulado', 'sensor']
+
+// Depósito en un contenedor. Sin kg se usa el de la configuración del contenedor (un toque NFC = un depósito).
+export function validarDeposito(c) {
+  const e = []
+  if (!c || typeof c !== 'object') return resultado(['Cuerpo vacío.'])
+  if (!ID.test(c.id ?? '')) e.push('id inválido.')
+  if (c.kg != null && !numero(c.kg, 0.01, 500)) e.push('kg debe estar entre 0.01 y 500.')
+  if (!FUENTES.includes(c.fuente)) e.push(`fuente debe ser ${FUENTES.join(', ')}.`)
+  return resultado(e, { id: c.id, kg: c.kg ?? null, fuente: c.fuente })
+}
+
+export function validarRecojo(c) {
+  return ID.test(c?.id ?? '') ? resultado([], { id: c.id }) : resultado(['id inválido.'])
+}

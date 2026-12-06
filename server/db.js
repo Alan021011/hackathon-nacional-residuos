@@ -1,6 +1,7 @@
 import { DatabaseSync } from 'node:sqlite'
 import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
+import { debeAlertar, estado, nivel } from './contenedores.js'
 
 const ESQUEMA = `
   CREATE TABLE IF NOT EXISTS solicitudes (
@@ -26,6 +27,32 @@ const ESQUEMA = `
     confianza REAL NOT NULL,
     confirmada TEXT NOT NULL,
     creada TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS contenedores (
+    id TEXT PRIMARY KEY,
+    config TEXT NOT NULL,
+    peso REAL NOT NULL DEFAULT 0,
+    actualizado TEXT
+  );
+  CREATE TABLE IF NOT EXISTS depositos (
+    id TEXT PRIMARY KEY,
+    contenedor TEXT NOT NULL REFERENCES contenedores(id),
+    kg REAL NOT NULL,
+    fuente TEXT NOT NULL,
+    creado TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS alertas (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    contenedor TEXT NOT NULL REFERENCES contenedores(id),
+    peso REAL NOT NULL,
+    creada TEXT NOT NULL,
+    atendida TEXT
+  );
+  CREATE TABLE IF NOT EXISTS recojos (
+    id TEXT PRIMARY KEY,
+    contenedor TEXT NOT NULL REFERENCES contenedores(id),
+    kg REAL NOT NULL,
+    creado TEXT NOT NULL
   );
 `
 
@@ -56,6 +83,22 @@ export function abrirBase(ruta = ':memory:') {
     crearSolicitud: db.prepare(`INSERT OR IGNORE INTO solicitudes
       (id, recolector_id, recolector, material, kg, zona, ia, estado, creada, actualizada)
       VALUES (?, ?, ?, ?, ?, ?, ?, 'pendiente', ?, ?)`),
+    sembrarContenedor: db.prepare('INSERT OR IGNORE INTO contenedores (id, config) VALUES (?, ?)'),
+    listarContenedores: db.prepare('SELECT * FROM contenedores ORDER BY id'),
+    obtenerContenedor: db.prepare('SELECT * FROM contenedores WHERE id = ?'),
+    alertaAbierta: db.prepare('SELECT * FROM alertas WHERE contenedor = ? AND atendida IS NULL'),
+    crearDeposito: db.prepare('INSERT OR IGNORE INTO depositos (id, contenedor, kg, fuente, creado) VALUES (?, ?, ?, ?, ?)'),
+    sumarPeso: db.prepare('UPDATE contenedores SET peso = peso + ?, actualizado = ? WHERE id = ?'),
+    crearAlerta: db.prepare('INSERT INTO alertas (contenedor, peso, creada) VALUES (?, ?, ?)'),
+    crearRecojo: db.prepare('INSERT OR IGNORE INTO recojos (id, contenedor, kg, creado) VALUES (?, ?, ?, ?)'),
+    vaciar: db.prepare('UPDATE contenedores SET peso = 0, actualizado = ? WHERE id = ?'),
+    cerrarAlertas: db.prepare('UPDATE alertas SET atendida = ? WHERE contenedor = ? AND atendida IS NULL'),
+    listarAlertas: db.prepare('SELECT * FROM alertas ORDER BY id DESC LIMIT 30'),
+    totales: db.prepare(`SELECT
+      (SELECT COALESCE(SUM(kg), 0) FROM depositos) AS depositadoKg,
+      (SELECT COUNT(*) FROM depositos) AS depositos,
+      (SELECT COALESCE(SUM(kg), 0) FROM recojos) AS recogidoKg,
+      (SELECT COUNT(*) FROM recojos) AS recojos`),
     // Solo cambia si sigue pendiente: dos recolectores no pueden aceptar el mismo pedido.
     responder: db.prepare(`UPDATE solicitudes SET estado = ?, actualizada = ?
       WHERE id = ? AND estado = 'pendiente'`),
@@ -66,7 +109,74 @@ export function abrirBase(ruta = ':memory:') {
       (id, sugerida, confianza, confirmada, creada) VALUES (?, ?, ?, ?, ?)`),
   }
 
+  const aAlerta = (f) => ({ id: f.id, contenedor: f.contenedor, peso: f.peso, creada: f.creada, atendida: f.atendida })
+  function aContenedor(f) {
+    const c = JSON.parse(f.config)
+    const abierta = sql.alertaAbierta.get(f.id)
+    return {
+      ...c,
+      peso: f.peso,
+      nivel: nivel(f.peso, c.capacidadKg),
+      estado: estado(f.peso, c.capacidadKg, c.umbral),
+      actualizado: f.actualizado,
+      alerta: abierta ? aAlerta(abierta) : null,
+    }
+  }
+  // Varias escrituras que deben pasar juntas o no pasar.
+  function enTransaccion(fn) {
+    db.exec('BEGIN')
+    try {
+      const r = fn()
+      db.exec('COMMIT')
+      return r
+    } catch (error) {
+      db.exec('ROLLBACK')
+      throw error
+    }
+  }
+
   return {
+    sembrarContenedores(lista) {
+      for (const c of lista) sql.sembrarContenedor.run(c.id, JSON.stringify(c))
+    },
+    listarContenedores: () => sql.listarContenedores.all().map(aContenedor),
+    obtenerContenedor(id) {
+      const f = sql.obtenerContenedor.get(id)
+      return f ? aContenedor(f) : null
+    },
+    listarAlertas: () => sql.listarAlertas.all().map(aAlerta),
+    totales: () => ({ ...sql.totales.get() }),
+    // Un depósito suma peso; si el contenedor cruza su umbral y no tenía alerta, se abre una (pedido de recojo).
+    // El id lo pone quien envía: si la misma lectura llega dos veces, se cuenta una sola.
+    registrarDeposito({ id, contenedor, kg, fuente }) {
+      return enTransaccion(() => {
+        const ahora = new Date().toISOString()
+        if (sql.crearDeposito.run(id, contenedor, kg, fuente, ahora).changes === 0) {
+          return { nuevo: false, alerta: null, contenedor: this.obtenerContenedor(contenedor) }
+        }
+        sql.sumarPeso.run(kg, ahora, contenedor)
+        const c = this.obtenerContenedor(contenedor)
+        let alerta = null
+        if (debeAlertar({ pesoKg: c.peso, capacidadKg: c.capacidadKg, umbral: c.umbral, alertaAbierta: !!c.alerta })) {
+          sql.crearAlerta.run(contenedor, c.peso, ahora)
+          alerta = aAlerta(sql.alertaAbierta.get(contenedor))
+        }
+        return { nuevo: true, alerta, contenedor: this.obtenerContenedor(contenedor) }
+      })
+    },
+    // El operador recoge: se registra lo retirado, el contenedor vuelve a cero y se cierra la alerta.
+    registrarRecojo({ id, contenedor }) {
+      return enTransaccion(() => {
+        const ahora = new Date().toISOString()
+        const antes = this.obtenerContenedor(contenedor)
+        if (sql.crearRecojo.run(id, contenedor, antes.peso, ahora).changes === 0) {
+          return { nuevo: false, kg: 0, contenedor: antes }
+        }
+        sql.vaciar.run(ahora, contenedor)
+        sql.cerrarAlertas.run(ahora, contenedor)
+        return { nuevo: true, kg: antes.peso, contenedor: this.obtenerContenedor(contenedor) }
+      })
+    },
     listarSolicitudes: () => sql.listarSolicitudes.all().map(aSolicitud),
     obtenerSolicitud(id) {
       const fila = sql.obtenerSolicitud.get(id)

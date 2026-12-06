@@ -1,6 +1,6 @@
 import express from 'express'
 import { existsSync } from 'node:fs'
-import { validarPunto, validarRespuesta, validarRevision, validarSolicitud } from './validar.js'
+import { validarDeposito, validarPunto, validarRecojo, validarRespuesta, validarRevision, validarSolicitud } from './validar.js'
 
 // Canal de eventos (Server-Sent Events): avisa a todos los celulares conectados cuando algo cambia.
 function crearEventos() {
@@ -28,7 +28,7 @@ function crearEventos() {
   }
 }
 
-export function crearApp(db, { estaticos } = {}) {
+export function crearApp(db, { estaticos, direcciones = [] } = {}) {
   const app = express()
   const eventos = crearEventos()
   app.use(express.json({ limit: '20kb' }))
@@ -76,6 +76,29 @@ export function crearApp(db, { estaticos } = {}) {
     if (!v.ok) return invalido(res, v.errores)
     if (db.crearRevision(v.valor)) eventos.emitir('revision', v.valor)
     res.status(201).json(v.valor)
+  })
+
+  // Contenedores: el peso llega del "sensor" (por ahora, toques NFC que simulan la celda de carga).
+  const panel = () => ({ contenedores: db.listarContenedores(), alertas: db.listarAlertas(), totales: db.totales() })
+  app.get('/api/contenedores', (req, res) => res.json({ ...panel(), direcciones }))
+
+  app.post('/api/contenedores/:id/depositos', (req, res) => {
+    const c = db.obtenerContenedor(req.params.id)
+    if (!c) return res.status(404).json({ error: 'No existe el contenedor.' })
+    const v = validarDeposito(req.body)
+    if (!v.ok) return invalido(res, v.errores)
+    const r = db.registrarDeposito({ ...v.valor, kg: v.valor.kg ?? c.kgPorDeposito, contenedor: c.id })
+    if (r.nuevo) eventos.emitir('contenedores', panel())
+    res.status(r.nuevo ? 201 : 200).json(r)
+  })
+
+  app.post('/api/contenedores/:id/recojos', (req, res) => {
+    if (!db.obtenerContenedor(req.params.id)) return res.status(404).json({ error: 'No existe el contenedor.' })
+    const v = validarRecojo(req.body)
+    if (!v.ok) return invalido(res, v.errores)
+    const r = db.registrarRecojo({ id: v.valor.id, contenedor: req.params.id })
+    if (r.nuevo) eventos.emitir('contenedores', panel())
+    res.status(r.nuevo ? 201 : 200).json(r)
   })
 
   app.use('/api', (req, res) => res.status(404).json({ error: 'Ruta no encontrada.' }))
