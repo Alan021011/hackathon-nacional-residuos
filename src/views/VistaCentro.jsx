@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { useContenedores } from '../datos/useContenedores.js'
+import { DESTINOS } from '../data/valorizacion.js'
+import Icono from '../components/Icono.jsx'
 import './contenedores.css'
 import { locale, t, useIdioma } from '../i18n/idioma.js'
 
 const kg = (n) => `${(Math.round(n * 10) / 10).toLocaleString(locale())} kg`
 const hora = (iso) => new Date(iso).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })
 
-// El centro de compostaje pesa lo que llega y separa lo que no sirve (rechazo).
+// El BioCentro pesa lo que llega y separa lo que no sirve (rechazo).
 export default function VistaCentro() {
   useIdioma()
   const { panel, error, entregar } = useContenedores()
@@ -42,7 +44,7 @@ export default function VistaCentro() {
     <main className="vista panel-ciclo">
       <h2>{t(panel.centro.nombre)}</h2>
       <p className="nota-simulacion">
-        {t('El centro pesa la carga al llegar y separa lo que no sirve para compost. Lo aceptado queda recibido para tratamiento: el compost tarda semanas, así que todavía no se cuenta como aprovechado. El centro es de ejemplo.')}
+        {t('El BioCentro pesa la carga al llegar y separa lo que no sirve. Lo aceptado se convierte en abono, energía, alimento animal y otros productos; eso tarda semanas, así que todavía no se cuenta como aprovechado. El centro es de ejemplo.')}
       </p>
       {mensaje && <p className="aviso-ok" role="status">{mensaje}</p>}
 
@@ -63,7 +65,7 @@ export default function VistaCentro() {
               </ul>
               <form className="entrega" onSubmit={confirmar}>
                 <label>
-                  {t('Kg aceptados para compost')}
+                  {t('Kg aceptados para valorizar')}
                   <input inputMode="decimal" placeholder={String(panel.carga.kg)} value={recibido} onChange={(e) => setRecibido(e.target.value)} />
                 </label>
                 <label>
@@ -89,6 +91,30 @@ export default function VistaCentro() {
           )}
         </section>
       </div>
+
+      <section className="valorizacion" aria-labelledby="titulo-valor">
+        <h3 id="titulo-valor">{t('En qué se convierte lo que llega')}</h3>
+        <p>
+          {t('Reparto de ejemplo de los {kg} aceptados hasta ahora. Cada centro real tendrá sus propias proporciones.', { kg: kg(panel.totales.recibidoKg) })}
+        </p>
+        <ul>
+          {DESTINOS.map((d) => (
+            <li key={d.id}>
+              <span className="valor-icono"><Icono nombre={d.icono} tam={22} /></span>
+              <div>
+                <b>{t(d.nombre)}</b>
+                <small>{t(d.como)}</small>
+                <small className="valor-producto">{t(d.producto)}</small>
+              </div>
+              <span className="valor-kg">
+                {kg(panel.totales.recibidoKg * d.parte)}
+                <i style={{ width: `${d.parte * 100}%` }} />
+                <em>{Math.round(d.parte * 100)}%</em>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
     </main>
   )
 }

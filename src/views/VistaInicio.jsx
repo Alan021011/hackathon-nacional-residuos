@@ -68,7 +68,7 @@ function Fuente({ fuente, fecha }) {
   return <p className="fuente">{t('Fuente:')} {t(fuente)}{fecha ? ` · ${t('actualizado')} ${t(fecha)}` : ''}</p>
 }
 
-// Lugares de la red CICLO: contenedores inteligentes con su nivel en vivo y el centro de compostaje de la demo.
+// Lugares de la red CICLO: contenedores inteligentes con su nivel en vivo y el BioCentro de la demo.
 function lugaresCiclo(panel) {
   if (!panel) return []
   return [
@@ -549,12 +549,12 @@ export default function VistaInicio({ ir }) {
 
       <section className="seccion seccion-oscura" aria-labelledby="titulo-como">
         <p className="antetitulo">{t('Así funciona CICLO')}</p>
-        <h2 id="titulo-como">{t('De tu contenedor al compost, sin llamadas ni planillas')}</h2>
+        <h2 id="titulo-como">{t('De tu contenedor a abono y energía, sin llamadas ni planillas')}</h2>
         <ol className="flujo">
           <li><Icono nombre="sensor" tam={26} /><b>{t('El contenedor mide')}</b><span>{t('Mercados y restaurantes depositan sus orgánicos. El contenedor registra cuánto se llena.')}</span></li>
           <li><Icono nombre="alerta" tam={26} /><b>{t('Pide su recojo')}</b><span>{t('Al llegar al 80%, CICLO crea una sola alerta y lo marca en el mapa.')}</span></li>
           <li><Icono nombre="ruta" tam={26} /><b>{t('Una ruta para todos')}</b><span>{t('Junta los contenedores que esperan en un solo recorrido, no un viaje por cada uno.')}</span></li>
-          <li><Icono nombre="hoja" tam={26} /><b>{t('Llega al compost')}</b><span>{t('El operador revisa con una foto, pesa lo retirado y el centro confirma lo que recibe.')}</span></li>
+          <li><Icono nombre="hoja" tam={26} /><b>{t('Se convierte en algo útil')}</b><span>{t('El operador revisa con una foto y el BioCentro lo transforma en abono, biogás, alimento animal y más.')}</span></li>
         </ol>
         <div className="flujo-acciones">
           <button type="button" className="boton-primario" onClick={() => ir('contenedores')}>{t('Ver el tablero en vivo')}</button>
@@ -576,7 +576,7 @@ export default function VistaInicio({ ir }) {
               <div><dt>{t('Contenedores conectados')}</dt><dd>{panel.contenedores.length}</dd></div>
               <div><dt>{t('Kg depositados')}</dt><dd>{kgDemo(tot.depositadoKg)}</dd></div>
               <div><dt>{t('Kg recogidos')}</dt><dd>{kgDemo(tot.recogidoKg)}</dd></div>
-              <div><dt>{t('Kg recibidos para compost')}</dt><dd>{kgDemo(tot.recibidoKg)}</dd></div>
+              <div><dt>{t('Kg recibidos para valorizar')}</dt><dd>{kgDemo(tot.recibidoKg)}</dd></div>
             </dl>
             <p className="ayuda">{t('Son datos de la demostración (el peso se simula con NFC), no resultados de un piloto.')}</p>
           </div>

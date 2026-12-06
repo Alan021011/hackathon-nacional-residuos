@@ -1,4 +1,4 @@
-// Ruta del operador: sale del centro de compostaje, pasa por los contenedores que pidieron recojo y vuelve.
+// Ruta del operador: sale del BioCentro, pasa por los contenedores que pidieron recojo y vuelve.
 // Orden con vecino más cercano + 2-opt (algoritmo clásico, sin IA). Distancias en línea recta × un factor de calles:
 // es una estimación, no un trazado por calles.
 import { ordenar } from './orden.js'

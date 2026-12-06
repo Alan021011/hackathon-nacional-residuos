@@ -124,7 +124,15 @@
 .l-final .l-acciones { justify-content: center; }
 .l-pie { display: grid; gap: 6px; padding: 22px clamp(18px, 5vw, 64px) 32px; background: #052417; color: #9cc7ae; font-size: 14px; }
 
+/* BioCentro: en qué se convierten los orgánicos */
+.l-valor { background: #fff; border-block: 1px solid var(--l-borde); }
+.l-destinos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
+.l-destinos li { display: grid; gap: 10px; align-content: start; padding: 22px; border-radius: 20px; background: var(--l-fondo); border: 1px solid var(--l-borde); }
+.l-destinos p { color: var(--l-tenue); }
+.l-destinos strong { color: var(--l-primario); }
+
 @media (max-width: 1100px) {
+  .l-destinos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .l-funciones, .l-honesto { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .l-pasos, .l-beneficios { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -134,7 +142,7 @@
 }
 @media (max-width: 600px) {
   .landing { font-size: 16px; }
-  .l-funciones, .l-honesto, .l-pasos, .l-beneficios { grid-template-columns: minmax(0, 1fr); }
+  .l-funciones, .l-honesto, .l-pasos, .l-beneficios, .l-destinos { grid-template-columns: minmax(0, 1fr); }
   .l-buscar div { flex-direction: column; border-radius: 18px; }
   .l-buscar button { width: 100%; }
   .l-acciones { flex-direction: column; align-items: stretch; }

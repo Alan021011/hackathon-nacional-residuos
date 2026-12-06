@@ -119,7 +119,7 @@ export function crearApp(db, { estaticos, direcciones = [], red = {} } = {}) {
     res.status(r.nuevo ? 201 : 200).json(r)
   })
 
-  // El centro de compostaje confirma lo que recibió de toda la carga que trae el operador.
+  // El BioCentro confirma lo que recibió de toda la carga que trae el operador.
   app.post('/api/entregas', (req, res) => {
     const v = validarEntrega(req.body)
     if (!v.ok) return invalido(res, v.errores)

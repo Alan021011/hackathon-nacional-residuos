@@ -62,8 +62,8 @@ export function llenadoSimulado(contenedores, excluir = []) {
     .filter((x) => x.kg > 0)
 }
 
-// Centro de compostaje donde termina la ruta. Es de ejemplo hasta tener un acuerdo con uno real.
-export const CENTRO_DEMO = { id: 'CENTRO-1', nombre: 'Centro de compostaje de ejemplo', lat: -17.4185, lng: -66.1385 }
+// BioCentro (centro de valorización orgánica) donde empieza y termina la ruta. Es de ejemplo hasta tener un acuerdo con uno real.
+export const CENTRO_DEMO = { id: 'CENTRO-1', nombre: 'BioCentro CICLO · valorización orgánica (ejemplo)', lat: -17.4185, lng: -66.1385 }
 
 export const nivel = (pesoKg, capacidadKg) => (capacidadKg > 0 ? Math.min(pesoKg / capacidadKg, 1.5) : 0)
 

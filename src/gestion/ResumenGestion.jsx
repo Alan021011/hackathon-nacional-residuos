@@ -44,7 +44,7 @@ export default function ResumenGestion({ ir }) {
     ['rojo', 'alerta', 'Esperan recojo', esperan, t('desde el {n}%', { n: 80 })],
     ['azul', 'recoleccion', 'Kg depositados', num(tot.depositadoKg), t(tot.depositos === 1 ? '{n} depósito' : '{n} depósitos', { n: tot.depositos })],
     ['morado', 'camion', 'Kg recogidos', num(tot.recogidoKg), t(tot.recojos === 1 ? '{n} recojo' : '{n} recojos', { n: tot.recojos })],
-    ['turquesa', 'hoja', 'Kg recibidos para compost', num(tot.recibidoKg), t('en el centro')],
+    ['turquesa', 'hoja', 'Kg recibidos para valorizar', num(tot.recibidoKg), t('en el centro')],
     ['naranja', 'reclamo', 'Kg rechazados', num(tot.rechazadoKg), t('plástico y otros')],
   ]
 
@@ -52,7 +52,7 @@ export default function ResumenGestion({ ir }) {
     ['bote', 'Depósito', tot.depositos, 'contenedores'],
     ['alerta', 'Alerta', panel.alertas.length, 'contenedores'],
     ['camion', 'Recojo', tot.recojos, 'recoleccion'],
-    ['hoja', 'Compost', tot.entregas, 'centro'],
+    ['hoja', 'BioCentro', tot.entregas, 'centro'],
   ]
 
   return (
@@ -141,7 +141,7 @@ export default function ResumenGestion({ ir }) {
             </li>
           ))}
         </ol>
-        <p>{t('Lo aceptado queda recibido para tratamiento: el compost tarda semanas, así que todavía no se cuenta como aprovechado.')}</p>
+        <p>{t('Lo aceptado queda recibido para tratamiento: convertirlo en abono, biogás o alimento tarda semanas, así que todavía no se cuenta como aprovechado.')}</p>
       </section>
 
       <section className="g-caja r-rutas">

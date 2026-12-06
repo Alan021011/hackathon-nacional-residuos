@@ -53,14 +53,14 @@ function MapaContenedores({ contenedores, centro, ruta, vuelta, onAvance }) {
     return () => mapa.current.remove()
   }, [])
 
-  // Centro de compostaje: donde empieza y termina la ruta.
+  // BioCentro: donde empieza y termina la ruta.
   useEffect(() => {
     if (!centro) return undefined
     const m = L.marker([centro.lat, centro.lng], {
       icon: L.divIcon({ className: 'centro-icono', iconSize: [26, 26], iconAnchor: [13, 13], html: '<span>C</span>' }),
       zIndexOffset: 500,
     })
-      .bindTooltip(t('Centro de compostaje'), { permanent: true, direction: 'bottom', className: 'etiqueta-bote etiqueta-centro', offset: [0, 10] })
+      .bindTooltip(t('BioCentro'), { permanent: true, direction: 'bottom', className: 'etiqueta-bote etiqueta-centro', offset: [0, 10] })
       .addTo(mapa.current)
     return () => m.remove()
   }, [centro])
@@ -247,7 +247,7 @@ export default function VistaContenedores() {
         </section>
         <section aria-labelledby="titulo-ruta">
           <h3 id="titulo-ruta">{t('Ruta de recojo')}</h3>
-          <p>{t(listos === 1 ? '{n} contenedor pide recojo.' : '{n} contenedores piden recojo.', { n: listos })} {t('La IA arma el recorrido más corto desde el centro de compostaje y de vuelta.')}</p>
+          <p>{t(listos === 1 ? '{n} contenedor pide recojo.' : '{n} contenedores piden recojo.', { n: listos })} {t('La IA arma el recorrido más corto desde el BioCentro y de vuelta.')}</p>
           <button type="button" className="principal" disabled={!listos || paso === 'calculando' || paso === 'registrando'} onClick={crearRuta}>
             {t(paso === 'calculando' ? 'Calculando la ruta…' : ruta ? 'Crear la ruta de nuevo' : 'Crear ruta con IA')}
           </button>
@@ -264,7 +264,7 @@ export default function VistaContenedores() {
         <div><b>{kg(enContenedores)}</b><span>{t('en los contenedores ahora')}</span></div>
         <div><b>{kg(totales.depositadoKg)}</b><span>{t(totales.depositos === 1 ? 'depositados ({n} depósito)' : 'depositados ({n} depósitos)', { n: totales.depositos })}</span></div>
         <div><b>{kg(totales.recogidoKg)}</b><span>{t(totales.recojos === 1 ? 'recogidos ({n} recojo)' : 'recogidos ({n} recojos)', { n: totales.recojos })}</span></div>
-        <div><b>{kg(totales.recibidoKg)}</b><span>{t('recibidos en el centro para compost')}</span></div>
+        <div><b>{kg(totales.recibidoKg)}</b><span>{t('recibidos en el BioCentro para valorizar')}</span></div>
         <div><b>{kg(totales.rechazadoKg)}</b><span>{t('rechazados en el centro')}</span></div>
       </div>
 
@@ -277,7 +277,7 @@ export default function VistaContenedores() {
                 <h3 id="titulo-ruta-creada">{t('Ruta creada a las {h}', { h: hora(ruta.creada) })}</h3>
                 <p role="status" aria-live="polite">
                   {paso === 'andando' && t('El camión está en camino: {a} de {b} paradas atendidas…', { a: atendidas, b: ruta.plan.paradas.length })}
-                  {paso === 'terminada' && t('El camión volvió al centro de compostaje.')}
+                  {paso === 'terminada' && t('El camión volvió al BioCentro.')}
                   {paso === 'registrando' && t('Registrando recojos…')}
                   {paso === 'registrada' && t('Recojos registrados: los contenedores quedaron vacíos.')}
                 </p>
@@ -289,13 +289,13 @@ export default function VistaContenedores() {
                 <div><dt>{t('Menos km que ir uno por uno')}</dt><dd>{ahorro}%</dd></div>
               </dl>
               <ol className="ruta-ia-paradas">
-                <li>{t('Sale del centro de compostaje')}</li>
+                <li>{t('Sale del BioCentro')}</li>
                 {ruta.plan.paradas.map((p, i) => (
                   <li key={p.id} data-hecho={i < atendidas || undefined}>
                     <b>{p.id}</b> · {t(p.nombre)} · {kg(p.peso)}
                   </li>
                 ))}
-                <li>{t('Vuelve al centro de compostaje')}{ruta.trazado.minutos ? ` · ${t('unos {n} min de manejo', { n: ruta.trazado.minutos })}` : ''}</li>
+                <li>{t('Vuelve al BioCentro')}{ruta.trazado.minutos ? ` · ${t('unos {n} min de manejo', { n: ruta.trazado.minutos })}` : ''}</li>
               </ol>
               {ruta.plan.esperan.length > 0 && (
                 <p className="panel-estado">

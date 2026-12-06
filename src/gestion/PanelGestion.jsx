@@ -23,7 +23,7 @@ export const SECCIONES = [
   ['rutas', 'ruta', 'Rutas y camiones', ''],
   ['contenedores', 'bote', 'Contenedores', 'Nivel de cada contenedor y alertas de recojo, en vivo'],
   ['recoleccion', 'camion', 'Recolección', 'Ruta del operador y revisión del contenido con foto'],
-  ['centro', 'listo', 'Centro de compostaje', 'Lo que llega, lo que se acepta y lo que se rechaza'],
+  ['centro', 'hoja', 'BioCentro', 'Lo que llega, lo que se acepta y en qué se convierte: abono, energía, alimento animal y más'],
   ['reportes', 'reclamo', 'Reportes de vecinos', 'Lo que informan los vecinos desde CICLO MAPS'],
   ['escaner', 'sensor', 'Escáner en vivo', 'La cámara del celular revisa qué entra a cada lote'],
   ['datos', 'reporte', 'Datos e IA', 'Qué guardamos, dónde usamos IA, qué falta probar y cuánto cuesta'],

@@ -4,6 +4,7 @@ import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import Icono from '../components/Icono.jsx'
 import { useContenedores } from '../datos/useContenedores.js'
 import { CAPAS, RUTAS_SCZ } from '../data/catalogo.js'
+import { DESTINOS } from '../data/valorizacion.js'
 import { estadoRuta, prepararRuta } from '../lib/camiones.js'
 import { idioma, locale, t, useIdioma } from '../i18n/idioma.js'
 import './landing.css'
@@ -66,14 +67,14 @@ const PASOS = [
   ['bote', 'El contenedor mide', 'Mercados y restaurantes depositan sus orgánicos. El contenedor registra cuánto se llena.'],
   ['alerta', 'Pide su recojo', 'Al llegar al 80%, CICLO crea una sola alerta y lo marca en el mapa.'],
   ['ruta', 'Una ruta para todos', 'Junta los contenedores que esperan en un solo recorrido, no un viaje por cada uno.'],
-  ['hoja', 'Llega al compost', 'El operador revisa con una foto, pesa lo retirado y el centro confirma lo que recibe.'],
+  ['hoja', 'Se convierte en algo útil', 'El operador revisa con una foto y el BioCentro lo transforma en abono, biogás, alimento animal y más.'],
 ]
 
 const BENEFICIOS = [
   ['personal', 'Vecinos', ['Sabes cuándo sacar la basura y no la dejas en la calle.', 'Encuentras dónde llevar pilas, aceite o reciclables.', 'Avisas de un problema sin llamar a nadie.']],
-  ['tienda', 'Mercados y restaurantes', ['Tus orgánicos se recogen cuando el contenedor se llena.', 'Nadie tiene que llamar ni usar una app.', 'Lo que botas termina en compost, no en el botadero.']],
+  ['tienda', 'Mercados y restaurantes', ['Tus orgánicos se recogen cuando el contenedor se llena.', 'Nadie tiene que llamar ni usar una app.', 'Lo que botas se vuelve abono o energía, no basura del botadero.']],
   ['edificio', 'Municipio y empresa de aseo', ['Menos viajes vacíos: una ruta junta varios contenedores.', 'Alertas y reportes de vecinos en un solo panel.', 'Cifras de kg recogidos y recibidos para planificar.']],
-  ['hoja', 'Centros de compostaje', ['Reciben orgánicos pesados y revisados con foto.', 'Saben cuánto llega y cuánto se rechaza.', 'Menos plástico mezclado en lo que compostan.']],
+  ['hoja', 'BioCentros de valorización', ['Reciben orgánicos pesados y revisados con foto.', 'Saben cuánto llega y cuánto se rechaza.', 'Menos plástico mezclado en el abono, el biogás y el alimento.']],
 ]
 
 const HONESTO = [
@@ -173,7 +174,7 @@ export default function VistaLanding({ ir }) {
               <div><dt>{t('Contenedores conectados')}</dt><dd>{panel.contenedores.length}</dd></div>
               <div><dt>{t('Kg depositados')}</dt><dd>{num(panel.totales.depositadoKg)}</dd></div>
               <div><dt>{t('Kg recogidos')}</dt><dd>{num(panel.totales.recogidoKg)}</dd></div>
-              <div><dt>{t('Kg recibidos para compost')}</dt><dd>{num(panel.totales.recibidoKg)}</dd></div>
+              <div><dt>{t('Kg recibidos para valorizar')}</dt><dd>{num(panel.totales.recibidoKg)}</dd></div>
             </dl>
           )}
           <button type="button" className="l-boton-oscuro" onClick={() => ir('mapas')}>{t('Abrir CICLO MAPS')}</button>
@@ -199,7 +200,7 @@ export default function VistaLanding({ ir }) {
 
       <section className="l-seccion" aria-labelledby="l-como">
         <p className="l-antetitulo">{t('Así funciona CICLO')}</p>
-        <h2 id="l-como">{t('De tu contenedor al compost, sin llamadas ni planillas')}</h2>
+        <h2 id="l-como">{t('De tu contenedor a abono y energía, sin llamadas ni planillas')}</h2>
         <ol className="l-pasos">
           {PASOS.map(([icono, titulo, desc], i) => (
             <li key={titulo}>
@@ -210,6 +211,21 @@ export default function VistaLanding({ ir }) {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section className="l-seccion l-valor" aria-labelledby="l-valor">
+        <p className="l-antetitulo">{t('BioCentro CICLO')}</p>
+        <h2 id="l-valor">{t('Tus orgánicos no son basura: se convierten en seis cosas útiles')}</h2>
+        <ul className="l-destinos">
+          {DESTINOS.map((d) => (
+            <li key={d.id}>
+              <span className="l-icono"><Icono nombre={d.icono} tam={26} /></span>
+              <h3>{t(d.nombre)}</h3>
+              <p>{t(d.como)}</p>
+              <strong>{t(d.producto)}</strong>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="l-seccion l-beneficios-fondo" aria-labelledby="l-beneficios">
