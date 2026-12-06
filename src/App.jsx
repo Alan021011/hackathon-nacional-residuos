@@ -10,11 +10,13 @@ import { RECOLECTORES } from './data/recolectores.js'
 
 // El tablero trae su propio motor de mapas: se carga solo al abrirlo.
 const VistaRutas = lazy(() => import('./views/VistaRutas.jsx'))
+const VistaInicio = lazy(() => import('./views/VistaInicio.jsx'))
 const VistaContenedores = lazy(() => import('./views/VistaContenedores.jsx'))
 const VistaOperador = lazy(() => import('./views/VistaOperador.jsx'))
 const VistaCentro = lazy(() => import('./views/VistaCentro.jsx'))
 
 const VISTAS = [
+  ['inicio', 'Inicio'],
   ['mapa', 'Mapa'],
   ['contenedores', 'Contenedores'],
   ['operador', 'Operador'],
@@ -27,7 +29,7 @@ const VISTAS = [
 
 const vistaDeUrl = () => {
   const id = window.location.hash.slice(1)
-  return VISTAS.some(([v]) => v === id) ? id : 'mapa'
+  return VISTAS.some(([v]) => v === id) ? id : 'inicio'
 }
 
 export default function App() {
@@ -100,7 +102,7 @@ export default function App() {
     <div className="pagina">
       {vista !== 'rutas' && (
         <nav className="barra">
-          <button type="button" className="marca" onClick={() => { setInicio(null); ir('mapa') }}>Cachivache</button>
+          <button type="button" className="marca" onClick={() => { setInicio(null); ir('inicio') }}>CICLO</button>
           <div>
             {VISTAS.map(([id, nombre]) => (
               <button key={id} type="button" aria-current={vista === id ? 'page' : undefined} onClick={() => ir(id)}>
@@ -120,6 +122,12 @@ export default function App() {
       {vista === 'rutas' && (
         <Suspense fallback={<p className="vista">Cargando rutas…</p>}>
           <VistaRutas munis={munis} ir={ir} />
+        </Suspense>
+      )}
+
+      {vista === 'inicio' && (
+        <Suspense fallback={<p className="vista">Cargando…</p>}>
+          <VistaInicio ir={ir} />
         </Suspense>
       )}
 
