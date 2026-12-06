@@ -12,11 +12,13 @@ import { RECOLECTORES } from './data/recolectores.js'
 
 const VistaPanel = lazy(() => import('./views/VistaPanel.jsx'))
 // El tablero trae su propio motor de mapas: se carga solo al abrirlo.
+const VistaInicio = lazy(() => import('./views/VistaInicio.jsx'))
 const VistaContenedores = lazy(() => import('./views/VistaContenedores.jsx'))
 const VistaOperador = lazy(() => import('./views/VistaOperador.jsx'))
 const VistaCentro = lazy(() => import('./views/VistaCentro.jsx'))
 
 const VISTAS = [
+  ['inicio', 'Inicio'],
   ['mapa', 'Mapa'],
   ['contenedores', 'Contenedores'],
   ['operador', 'Operador'],
@@ -34,7 +36,7 @@ const salaDeUrl = () => window.location.hash.match(/^#celular=([a-z0-9]{8,16})$/
 const vistaDeUrl = () => {
   if (salaDeUrl()) return 'celular'
   const id = window.location.hash.slice(1)
-  return VISTAS.some(([v]) => v === id) ? id : 'mapa'
+  return VISTAS.some(([v]) => v === id) ? id : 'inicio'
 }
 
 export default function App() {
@@ -107,9 +109,7 @@ export default function App() {
     <div className="pagina">
       {vista !== 'celular' && (
         <nav className="barra">
-          <button type="button" className="marca" onClick={() => { setInicio(null); ir('mapa') }}>
-            <img className="logo" src="/logo.png" alt="" />Cachivache
-          </button>
+          <button type="button" className="marca" onClick={() => { setInicio(null); ir('inicio') }}>CICLO</button>
           <div>
             {VISTAS.map(([id, nombre]) => (
               <button key={id} type="button" aria-current={vista === id ? 'page' : undefined} onClick={() => ir(id)}>
@@ -126,6 +126,12 @@ export default function App() {
           {datos.aviso} <button type="button" onClick={datos.cerrarAviso}>Cerrar</button>
         </p>
       )}
+      {vista === 'inicio' && (
+        <Suspense fallback={<p className="vista">Cargando…</p>}>
+          <VistaInicio ir={ir} />
+        </Suspense>
+      )}
+
       {vista === 'contenedores' && (
         <Suspense fallback={<p className="vista">Cargando contenedores…</p>}>
           <VistaContenedores />

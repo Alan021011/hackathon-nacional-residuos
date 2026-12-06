@@ -783,3 +783,13 @@ html, body, #root, .pagina { background: var(--bosque); }
 .barra .marca { display: inline-flex; align-items: center; gap: 8px; }
 .logo-grande { display: block; width: 88px; height: 88px; padding: 6px; border-radius: 20px; }
 .enlace-celular .logo-grande { margin: 0 auto; }
+
+/* En celulares la barra queda en una sola fila que se desliza de lado. */
+@media (max-width: 700px) {
+  .barra { flex-wrap: nowrap; gap: 6px; padding: 8px 10px; }
+  .barra .marca { font-size: 22px; flex: none; }
+  .barra div { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+  .barra div::-webkit-scrollbar { display: none; }
+  .barra button { flex: none; min-height: 40px; }
+  .barra .conexion { display: none; }
+}

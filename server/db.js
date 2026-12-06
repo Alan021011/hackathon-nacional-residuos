@@ -54,6 +54,15 @@ const ESQUEMA = `
     kg REAL NOT NULL,
     creado TEXT NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS reportes (
+    id TEXT PRIMARY KEY,
+    tipo TEXT NOT NULL,
+    lat REAL NOT NULL,
+    lng REAL NOT NULL,
+    nota TEXT,
+    estado TEXT NOT NULL DEFAULT 'sin-verificar',
+    creado TEXT NOT NULL
+  );
   CREATE TABLE IF NOT EXISTS entregas (
     id TEXT PRIMARY KEY,
     kg_recibido REAL NOT NULL,
@@ -107,6 +116,8 @@ export function abrirBase(ruta = ':memory:') {
     crearEntrega: db.prepare('INSERT OR IGNORE INTO entregas (id, kg_recibido, kg_rechazado, creada) VALUES (?, ?, ?, ?)'),
     asignarEntrega: db.prepare('UPDATE recojos SET entrega = ? WHERE entrega IS NULL'),
     listarEntregas: db.prepare('SELECT * FROM entregas ORDER BY creada DESC LIMIT 30'),
+    crearReporte: db.prepare('INSERT OR IGNORE INTO reportes (id, tipo, lat, lng, nota, creado) VALUES (?, ?, ?, ?, ?, ?)'),
+    listarReportes: db.prepare("SELECT * FROM reportes WHERE creado >= datetime('now', '-30 days') ORDER BY creado DESC LIMIT 200"),
     vaciar: db.prepare('UPDATE contenedores SET peso = 0, actualizado = ? WHERE id = ?'),
     cerrarAlertas: db.prepare('UPDATE alertas SET atendida = ? WHERE contenedor = ? AND atendida IS NULL'),
     listarAlertas: db.prepare('SELECT * FROM alertas ORDER BY id DESC LIMIT 30'),
@@ -171,6 +182,11 @@ export function abrirBase(ruta = ':memory:') {
         revision: f.revision ? JSON.parse(f.revision) : null,
       })),
     cargaSinEntregar: () => ({ ...sql.cargaSinEntregar.get() }),
+    // Reportes de vecinos (contenedor lleno, basural). Quedan "sin verificar" hasta que alguien los revise.
+    crearReporte({ id, tipo, lat, lng, nota }) {
+      return sql.crearReporte.run(id, tipo, lat, lng, nota, new Date().toISOString()).changes === 1
+    },
+    listarReportes: () => sql.listarReportes.all().map((f) => ({ ...f })),
     listarEntregas: () =>
       sql.listarEntregas.all().map((f) => ({ id: f.id, kgRecibido: f.kg_recibido, kgRechazado: f.kg_rechazado, creada: f.creada })),
     // El centro pesa lo que llegó: toda la carga sin entregar queda asociada a esta entrega.
