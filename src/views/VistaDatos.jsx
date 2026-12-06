@@ -1,8 +1,11 @@
 // "Datos, IA y costos": qué guarda CICLO, dónde usa IA y quién decide, qué no está probado y cuánto cuesta.
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { COSTO_CONTENEDOR, COSTO_OPERACION, DATOS, MODULOS_IA, PENDIENTE, QUIEN_PAGA, SERVICIOS, SIN_IA } from '../data/transparencia.js'
 import './inicio.css'
 import './datos.css'
+
+// Trae el modelo de IA: se carga solo al llegar a esa parte.
+const EvaluacionContaminacion = lazy(() => import('../components/EvaluacionContaminacion.jsx'))
 
 const bs = (n) => n.toLocaleString('es-BO')
 // La app usa el # de la dirección para elegir la pestaña: el índice baja a la sección sin tocarlo.
@@ -91,6 +94,11 @@ export default function VistaDatos() {
               </dl>
             </article>
           ))}
+        </div>
+        <div className="tarjeta-eval">
+          <Suspense fallback={<p>Cargando la evaluación…</p>}>
+            <EvaluacionContaminacion />
+          </Suspense>
         </div>
         <h3>Dónde no usamos IA, a propósito</h3>
         <ul className="sin-ia">

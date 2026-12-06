@@ -85,6 +85,8 @@ Rebuild the data (needs internet): `node scripts/generar-rutas.mjs` and `node sc
 **Evaluation:** open Detector → "Evaluar el detector con fotos de prueba". Name each file by class (`pet_01.jpg`, `carton_02.jpg`) and export the CSV.
 **Results:** pending, to be measured with real photos.
 
+**Contamination check evaluation:** open "Datos e IA" → "Medir la revisión de contaminación". Name each photo `limpio_01.jpg` or `contaminado_01.jpg` and upload them; the photos are checked in the browser (nothing is uploaded) by CLIP and by the no-AI colour rule. It reports accuracy over all photos, accuracy when it decides, contaminated bins detected (recall), precision when it flags "contaminated", false alarms, how many it leaves to the person ("unsure", below 60%), both confusion matrices, average time per photo, and a CSV. The last result stays in that browser. Metrics: `src/lib/evaluarContaminacion.js` (tested). **Results:** pending: needs about 40 real labelled photos.
+
 **Human oversight and errors:** below 60% confidence no option is preselected, and the person always confirms. If the model cannot load, the material is chosen by hand.
 
 ## Data and limits

@@ -54,3 +54,29 @@
   .tabla-datos tbody th { font-size: 18px; width: auto; }
   .tabla-datos td::before { content: attr(data-titulo); display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--c-tenue); }
 }
+
+/* Evaluación de la revisión de contaminación (tarjeta clara dentro de la sección oscura) */
+.tarjeta-eval { background: #fff; color: var(--c-tinta); border-radius: var(--radio); padding: clamp(16px, 3vw, 24px); display: grid; gap: 12px; }
+.evaluacion-contaminacion { display: grid; gap: 12px; }
+.evaluacion-contaminacion h3 { margin: 0; color: var(--c-tinta); }
+.pasos-eval { margin: 0; padding-left: 22px; display: grid; gap: 4px; }
+.subir-eval { position: relative; justify-self: start; display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--c-primario); color: #fff; font-weight: 700; cursor: pointer; }
+.subir-eval input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.subir-eval:focus-within { outline: 3px solid #1d6fd1; outline-offset: 2px; }
+.estado-eval { font-weight: 700; }
+.resultado-eval { display: grid; gap: 12px; }
+.comparacion { width: 100%; border-collapse: collapse; font-size: 16px; }
+.comparacion th, .comparacion td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--c-borde); }
+.comparacion thead th { background: #eef5ef; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; }
+.comparacion td { font-variant-numeric: tabular-nums; font-weight: 700; }
+.matrices { display: flex; flex-wrap: wrap; gap: 16px; }
+.matriz { border-collapse: collapse; font-size: 15px; }
+.matriz caption { text-align: left; font-weight: 700; padding-bottom: 4px; }
+.matriz th, .matriz td { border: 1px solid var(--c-borde); padding: 6px 10px; text-align: center; }
+.matriz thead th { font-size: 13px; background: #eef5ef; }
+.acierto { background: #dcfce7; }
+.error { background: #fee2e2; }
+.aviso-pocas { padding: 10px 14px; border-radius: 10px; background: #fef3c7; }
+.detalle-fotos summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.descargar-eval { justify-self: start; text-decoration: none; }
+.borrar-eval { justify-self: start; }

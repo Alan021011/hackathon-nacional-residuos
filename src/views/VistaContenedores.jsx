@@ -100,7 +100,7 @@ export default function VistaContenedores() {
               <p>
                 {revisadas.length} {revisadas.length === 1 ? 'foto' : 'fotos'} · {contaminadas} con contaminación según el operador. La IA coincidió en{' '}
                 <b>{aciertosIa} de {revisadas.length}</b> ({dudosasIa} dudosas); la regla sin IA, en{' '}
-                <b>{aciertosRegla} de {revisadas.length}</b>. Es el conteo de esta demo, no la evaluación con fotos etiquetadas.
+                <b>{aciertosRegla} de {revisadas.length}</b>. Es el conteo de esta demo, no la evaluación con fotos etiquetadas (esa está en la pestaña Datos e IA).
               </p>
             )}
           </section>
